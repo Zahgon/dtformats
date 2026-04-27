@@ -32,46 +32,7 @@ class LinuxLibc6UtmpFile(data_format.BinaryDataFile):
     Args:
       entry (linux_libc6_utmp_entry): entry.
     """
-    type_of_login_string = self._TYPES_OF_LOGIN.get(entry.type, 'UNKNOWN')
-    self._DebugPrintValue(
-        'Type of login', f'0x{entry.type:08x} ({type_of_login_string:s})')
-
-    self._DebugPrintValue('PID', f'{entry.pid:d}')
-
-    value_string = entry.terminal.replace(b'\0', b'')
-    value_string = value_string.decode('utf-8')
-    self._DebugPrintValue('Terminal', value_string)
-
-    self._DebugPrintValue('Terminal ID', f'{entry.terminal_identifier:d}')
-
-    value_string = entry.username.replace(b'\0', b'')
-    value_string = value_string.decode('utf-8')
-    self._DebugPrintValue('Username', value_string)
-
-    value_string = entry.hostname.replace(b'\0', b'')
-    value_string = value_string.decode('utf-8')
-    self._DebugPrintValue('Hostname', value_string)
-
-    self._DebugPrintValue(
-        'Termination status', f'0x{entry.termination_status:04x}')
-
-    self._DebugPrintValue('Exit status', f'0x{entry.exit_status:04x}')
-
-    self._DebugPrintValue('Session', f'{entry.session:d}')
-
-    self._DebugPrintPosixTimeValue('Timestamp', entry.timestamp)
-
-    self._DebugPrintValue('Microseconds', f'{entry.microseconds:d}')
-
-    if entry.ip_address[4:] == self._EMPTY_IP_ADDRESS[4:]:
-      value_string = self._FormatArrayOfIntegersAsIPv4Address(
-          entry.ip_address[:4])
-    else:
-      value_string = self._FormatArrayOfIntegersAsIPv6Address(entry.ip_address)
-
-    self._DebugPrintValue('IP address', value_string)
-
-    self._DebugPrintData('Unknown1', entry.unknown1)
+    pass
 
   def _DecodeString(self, byte_stream, encoding='utf8'):
     """Decodes a string.
@@ -83,12 +44,7 @@ class LinuxLibc6UtmpFile(data_format.BinaryDataFile):
     Returns:
       str: decoded string.
     """
-    try:
-      string = byte_stream.decode(encoding)
-    except UnicodeDecodeError:
-      string = 'INVALID'
-
-    return string.rstrip('\x00')
+    pass
 
   def _ReadEntries(self, file_object):
     """Reads entries.
@@ -96,17 +52,7 @@ class LinuxLibc6UtmpFile(data_format.BinaryDataFile):
     Args:
       file_object (file): file-like object.
     """
-    file_offset = 0
-    data_type_map = self._GetDataTypeMap('linux_libc6_utmp_entry')
-
-    while file_offset < self._file_size:
-      entry, entry_data_size = self._ReadStructureFromFileObject(
-          file_object, file_offset, data_type_map, 'entry')
-
-      if self._debug:
-        self._DebugPrintEntry(entry)
-
-      file_offset += entry_data_size
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads an utmp file-like object.
@@ -114,7 +60,7 @@ class LinuxLibc6UtmpFile(data_format.BinaryDataFile):
     Args:
       file_object (file): file-like object.
     """
-    self._ReadEntries(file_object)
+    pass
 
     # TODO: print trailing data
 
@@ -146,33 +92,7 @@ class MacOSXUtmpxFile(data_format.BinaryDataFile):
     Args:
       entry (macosx_utmpx_entry): entry.
     """
-    value_string = entry.username.replace(b'\0', b'')
-    value_string = value_string.decode('utf-8')
-    self._DebugPrintValue('Username', value_string)
-
-    self._DebugPrintValue('Terminal ID', f'{entry.terminal_identifier:d}')
-
-    value_string = entry.terminal.replace(b'\0', b'')
-    value_string = value_string.decode('utf-8')
-    self._DebugPrintValue('Terminal', value_string)
-
-    self._DebugPrintValue('PID', f'{entry.pid:d}')
-
-    type_of_login_string = self._TYPES_OF_LOGIN.get(entry.type, 'UNKNOWN')
-    self._DebugPrintValue(
-        'Type of login', f'0x{entry.type:04x} ({type_of_login_string:s})')
-
-    self._DebugPrintValue('Unknown1', f'0x{entry.unknown1:04x}')
-
-    self._DebugPrintPosixTimeValue('Timestamp', entry.timestamp)
-
-    self._DebugPrintValue('Microseconds', f'{entry.microseconds:d}')
-
-    value_string = entry.hostname.replace(b'\0', b'')
-    value_string = value_string.decode('utf-8')
-    self._DebugPrintValue('Hostname', value_string)
-
-    self._DebugPrintData('Unknown2', entry.unknown2)
+    pass
 
   def _DecodeString(self, byte_stream, encoding='utf8'):
     """Decodes a string.
@@ -184,12 +104,7 @@ class MacOSXUtmpxFile(data_format.BinaryDataFile):
     Returns:
       str: decoded string.
     """
-    try:
-      string = byte_stream.decode(encoding)
-    except UnicodeDecodeError:
-      string = 'INVALID'
-
-    return string.rstrip('\x00')
+    pass
 
   def _ReadEntries(self, file_object):
     """Reads entries.
@@ -200,31 +115,7 @@ class MacOSXUtmpxFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the entries cannot be read.
     """
-    file_offset = 0
-    data_type_map = self._GetDataTypeMap('macosx_utmpx_entry')
-
-    entry, entry_data_size = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'entry')
-
-    if self._debug:
-      self._DebugPrintEntry(entry)
-
-    if not entry.username.startswith(b'utmpx-1.00\x00'):
-      raise errors.ParseError('Unsupported file header signature.')
-
-    if entry.type != 10:
-      raise errors.ParseError('Unsupported file header type of login.')
-
-    file_offset += entry_data_size
-
-    while file_offset < self._file_size:
-      entry, entry_data_size = self._ReadStructureFromFileObject(
-          file_object, file_offset, data_type_map, 'entry')
-
-      if self._debug:
-        self._DebugPrintEntry(entry)
-
-      file_offset += entry_data_size
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads an utmp file-like object.
@@ -232,6 +123,6 @@ class MacOSXUtmpxFile(data_format.BinaryDataFile):
     Args:
       file_object (file): file-like object.
     """
-    self._ReadEntries(file_object)
+    pass
 
     # TODO: print trailing data

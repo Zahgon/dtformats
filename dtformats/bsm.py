@@ -854,14 +854,7 @@ class BSMEventAuditingFile(data_format.BinaryDataFile):
           or None if the number of integers in the array is not supported and
           False to indicate there should be no new line after value description.
     """
-    number_of_integers = len(array_of_integers)
-
-    if number_of_integers == 4:
-      return self._FormatArrayOfIntegersAsIPv4Address(array_of_integers)
-    if number_of_integers == 16:
-      return self._FormatArrayOfIntegersAsIPv6Address(array_of_integers)
-
-    return None, False
+    pass
 
   def _FormatIntegerAsEventType(self, integer):
     """Formats an integer as an event type.
@@ -872,8 +865,7 @@ class BSMEventAuditingFile(data_format.BinaryDataFile):
     Returns:
       str: integer formatted as an event type .
     """
-    event_type_string = self._EVENT_TYPES.get(integer, 'UNKNOWN')
-    return f'0x{integer:04x} ({event_type_string:s})'
+    pass
 
   def _FormatIntegerAsNetType(self, integer):
     """Formats an integer as a net type.
@@ -887,11 +879,7 @@ class BSMEventAuditingFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if net type is not supported.
     """
-    if integer not in (4, 16):
-      raise errors.ParseError(f'Unsupported net type: {integer:d}')
-
-    # TODO: print net type as descriptive string.
-    return self._FormatIntegerAsDecimal(integer)
+    pass
 
   def _ReadRecord(self, file_object, file_offset):
     """Reads an event record.
@@ -904,32 +892,7 @@ class BSMEventAuditingFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the record cannot be read.
     """
-    token = self._ReadToken(file_object, file_offset)
-
-    if token.token_type not in self._HEADER_TOKEN_TYPES:
-      raise errors.ParseError(
-          f'Unsupported header token type: 0x{token.token_type:02x}')
-
-    if token.format_version != 11:
-      raise errors.ParseError(
-          f'Unsupported format version type: {token.format_version:d}')
-
-    header_record_size = token.record_size
-    record_end_offset = file_offset + header_record_size
-    while file_offset < record_end_offset:
-      token = self._ReadToken(file_object, file_offset)
-
-      # TODO: add callback for validation (trailer) and read of more complex
-      # structures.
-
-      file_offset = file_object.tell()
-
-      if token.token_type == self._TRAILER_TOKEN_TYPE:
-        break
-
-    if token.record_size != header_record_size:
-      raise errors.ParseError(
-          'Mismatch of event record size between header and trailer token.')
+    pass
 
   def _ReadToken(self, file_object, file_offset):
     """Reads a token.
@@ -945,22 +908,7 @@ class BSMEventAuditingFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the record cannot be read.
     """
-    token_type = self._ReadTokenType(file_object, file_offset)
-    description = self._DESCRIPTION_PER_TOKEN_TYPE.get(token_type, '')
-
-    data_type_map = self._GetDataTypeMap('bsm_token')
-
-    token, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, description)
-    if not token:
-      raise errors.ParseError(f'Unsupported token type: {token_type:d}')
-
-    if self._debug:
-      debug_info_name = self._DEBUG_INFO_NAME.get(token.token_type, None)
-      debug_info = self._DEBUG_INFORMATION.get(debug_info_name, None)
-      self._DebugPrintStructureObject(token, debug_info)
-
-    return token
+    pass
 
   def _ReadTokenType(self, file_object, file_offset):
     """Reads a token type.
@@ -973,12 +921,7 @@ class BSMEventAuditingFile(data_format.BinaryDataFile):
     Returns:
       int: token type.
     """
-    data_type_map = self._GetDataTypeMap('uint8')
-
-    token_type, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'token type')
-
-    return token_type
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads a BSM event auditing file.
@@ -989,7 +932,4 @@ class BSMEventAuditingFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    file_offset = file_object.tell()
-    while file_offset < self._file_size:
-      self._ReadRecord(file_object, file_offset)
-      file_offset = file_object.tell()
+    pass

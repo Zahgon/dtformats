@@ -99,11 +99,7 @@ class ImageValues(object):
     Returns:
       StringFormatter: string formatter.
     """
-    if not self._string_formatter:
-      self._string_formatter = StringFormatter()
-      self._string_formatter.ParseFormatString(self.string)
-
-    return self._string_formatter
+    pass
 
 
 class BacktraceFrame(object):
@@ -262,55 +258,7 @@ class FormatStringOperator(object):
     Returns:
       str: Python format string.
     """
-    if self._format_string is None:
-      flags = self.flags or ''
-      precision = self.precision or ''
-      width = self.width or ''
-
-      python_specifier = self._PYTHON_SPECIFIERS.get(
-          self.specifier, self.specifier)
-
-      # Format "%3.3d" with 0 padding.
-      if self.specifier == 'd' and width and precision:
-        flags = '0'
-
-      # Ignore the precision of specifier "P" since it refers to the binary
-      # data not the resulting string.
-      if self.specifier == 'P':
-        precision = ''
-
-      # Prevent: "ValueError: Format specifier missing precision"
-      elif precision == '.':
-        precision = '.0'
-
-      elif precision == '.*':
-        precision = ''
-
-      if python_specifier in ('d', 'o', 'x', 'X'):
-        flags = flags.replace('-', '<')
-
-        # Prevent: "ValueError: Precision not allowed in integer format
-        # specifier"
-        precision = ''
-
-      elif python_specifier == 's':
-        if width and not flags:
-          flags = '>'
-        else:
-          flags = flags.replace('-', '<')
-
-        # Prevent: "%.0s" formatting as an empty string.
-        if precision == '.0':
-          precision = ''
-
-      if self.specifier == 'p':
-        self._format_string = (
-            f'0x{{0:{flags:s}{precision:s}{width:s}{python_specifier:s}}}')
-      else:
-        self._format_string = (
-            f'{{0:{flags:s}{precision:s}{width:s}{python_specifier:s}}}')
-
-    return self._format_string
+    pass
 
 
 class StringFormatter(object):
@@ -377,18 +325,7 @@ class StringFormatter(object):
     Returns:
       str: formatted string.
     """
-    # Add place holders for missing values.
-    while len(values) < len(self._operators):
-      values.append('<decode: missing data>')
-
-    if self._format_string is None:
-      formatted_string = ''
-    elif self._operators:
-      formatted_string = self._format_string.format(*values)
-    else:
-      formatted_string = self._format_string
-
-    return formatted_string
+    pass
 
   def GetDecoderNamesByIndex(self, value_index):
     """Retrieves the decoder names of a specific value.
@@ -399,10 +336,7 @@ class StringFormatter(object):
     Returns:
       list[str]: decoder names.
     """
-    try:
-      return self._decoders[value_index]
-    except IndexError:
-      return []
+    pass
 
   def GetFormatStringOperator(self, value_index):
     """Retrieves the format string operator of a specific value.
@@ -413,10 +347,7 @@ class StringFormatter(object):
     Returns:
       FormatStringOperator: format string operator or None if not available.
     """
-    try:
-      return self._operators[value_index]
-    except IndexError:
-      return None
+    pass
 
   def ParseFormatString(self, format_string):
     """Parses an Unified Logging format string.
@@ -424,66 +355,7 @@ class StringFormatter(object):
     Args:
       format_string (str): Unified Logging format string.
     """
-    self._decoders = []
-    self._format_string = None
-    self._operators = []
-
-    if not format_string:
-      return
-
-    specifier_index = 0
-    last_match_end = 0
-    segments = []
-
-    for match in self._OPERATOR_REGEX.finditer(format_string):
-      literal, decoder, flags, width, precision, specifier = match.groups()
-
-      match_start, match_end = match.span()
-      if match_start > last_match_end:
-        string_segment = self._ESCAPE_REGEX.sub(
-            r'\1\1', format_string[last_match_end:match_start])
-        segments.append(string_segment)
-
-      if literal == '%%':
-        literal = '%'
-      elif specifier:
-        decoder = decoder or ''
-        decoder_names = [value.strip() for value in decoder.split(',')]
-
-        # Remove private, public and sensitive value type decoders.
-        decoder_names = [value for value in decoder_names if (
-            value not in self._DECODERS_TO_IGNORE and value[:5] != 'name=')]
-
-        if not decoder_names:
-          internal_decoder = self._INTERNAL_DECODERS.get(specifier, None)
-          if internal_decoder:
-            decoder_names = [internal_decoder]
-
-        format_string_operator = FormatStringOperator(
-            flags=flags or None, precision=precision, specifier=specifier,
-            width=width)
-
-        self._decoders.append(decoder_names)
-        self._operators.append(format_string_operator)
-
-        literal = f'{{{specifier_index:d}:s}}'
-        specifier_index += 1
-
-      last_match_end = match_end
-
-      segments.append(literal)
-
-    string_size = len(format_string)
-    if string_size > last_match_end:
-      string_segment = self._ESCAPE_REGEX.sub(
-          r'\1\1', format_string[last_match_end:string_size])
-      segments.append(string_segment)
-
-    self._format_string = ''.join(segments)
-
-    if not self._operators:
-      self._format_string = self._format_string.replace('{{', '{')
-      self._format_string = self._format_string.replace('}}', '}')
+    pass
 
 
 class BaseFormatStringDecoder(object):
@@ -528,12 +400,7 @@ class BooleanFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted boolean value.
     """
-    integer_value = int.from_bytes(value, 'little', signed=False)
-
-    if integer_value:
-      return self._true_value
-
-    return self._false_value
+    pass
 
 
 class DateTimeInSecondsFormatStringDecoder(BaseFormatStringDecoder):
@@ -551,10 +418,7 @@ class DateTimeInSecondsFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted date and time value in seconds.
     """
-    integer_value = int.from_bytes(value, 'little', signed=False)
-
-    date_time = dfdatetime_posix_time.PosixTime(timestamp=integer_value)
-    return date_time.CopyToDateTimeString()
+    pass
 
 
 class ErrorCodeFormatStringDecoder(BaseFormatStringDecoder):
@@ -571,13 +435,7 @@ class ErrorCodeFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted error code value.
     """
-    if len(value) != 4:
-      return '<decode: unsupported value>'
-
-    integer_value = int.from_bytes(value, 'little', signed=False)
-
-    return darwin.DARWIN_ERROR_CODES.get(
-        integer_value, f'<decode: unknown value: {integer_value:d}>')
+    pass
 
 
 class ExtendedErrorCodeFormatStringDecoder(BaseFormatStringDecoder):
@@ -594,15 +452,7 @@ class ExtendedErrorCodeFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted error code value.
     """
-    if len(value) != 4:
-      return '<decode: unsupported value>'
-
-    integer_value = int.from_bytes(value, 'little', signed=False)
-
-    error_message = darwin.DARWIN_ERROR_CODES.get(
-        integer_value, f'<decode: unknown value: {integer_value:d}>')
-
-    return f'[{integer_value:d}: {error_message:s}]'
+    pass
 
 
 class FileModeFormatStringDecoder(BaseFormatStringDecoder):
@@ -627,34 +477,7 @@ class FileModeFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted file mode value.
     """
-    integer_value = int.from_bytes(value, 'little', signed=False)
-
-    string_parts = 10 * ['-']
-
-    if integer_value & 0x0001:
-      string_parts[9] = 'x'
-    if integer_value & 0x0002:
-      string_parts[8] = 'w'
-    if integer_value & 0x0004:
-      string_parts[7] = 'r'
-
-    if integer_value & 0x0008:
-      string_parts[6] = 'x'
-    if integer_value & 0x0010:
-      string_parts[5] = 'w'
-    if integer_value & 0x0020:
-      string_parts[4] = 'r'
-
-    if integer_value & 0x0040:
-      string_parts[3] = 'x'
-    if integer_value & 0x0080:
-      string_parts[2] = 'w'
-    if integer_value & 0x0100:
-      string_parts[1] = 'r'
-
-    string_parts[0] = self._FILE_TYPES.get(integer_value & 0xf000, '-')
-
-    return ''.join(string_parts)
+    pass
 
 
 class FloatingPointFormatStringDecoder(BaseFormatStringDecoder):
@@ -671,22 +494,7 @@ class FloatingPointFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted floating-point value.
     """
-    value_size = len(value)
-    if value_size not in (4, 8):
-      return '<decode: unsupported value>'
-
-    if value_size == 4:
-      float_value = struct.unpack('<f', value)
-    else:
-      float_value = struct.unpack('<d', value)
-
-    # TODO: add support for "a" and "A"
-    if format_string_operator:
-      format_string = format_string_operator.GetPythonFormatString()
-    else:
-      format_string = '{0:f}'
-
-    return format_string.format(float_value[0])
+    pass
 
 
 class IPv4FormatStringDecoder(BaseFormatStringDecoder):
@@ -703,10 +511,7 @@ class IPv4FormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted IPv4 value.
     """
-    if len(value) == 4:
-      return '.'.join([f'{octet:d}' for octet in value])
-
-    return '<decode: unsupported value>'
+    pass
 
 
 class IPv6FormatStringDecoder(BaseFormatStringDecoder):
@@ -723,14 +528,7 @@ class IPv6FormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted IPv6 value.
     """
-    if len(value) == 16:
-      # Note that socket.inet_ntop() is not supported on Windows.
-      octet_pairs = zip(value[0::2], value[1::2])
-      octet_pairs = [octet1 << 8 | octet2 for octet1, octet2 in octet_pairs]
-      # TODO: determine if ":0000" should be omitted from the string.
-      return ':'.join([f'{octet_pair:04x}' for octet_pair in octet_pairs])
-
-    return '<decode: unsupported value>'
+    pass
 
 
 class BaseLocationStructureFormatStringDecoder(
@@ -750,30 +548,7 @@ class BaseLocationStructureFormatStringDecoder(
     Return:
       str: formatted structure.
     """
-    values = []
-
-    for name, attribute_name in value_mappings:
-      attribute_value = getattr(structure, attribute_name, None)
-      if attribute_value is None:
-        continue
-
-      if isinstance(attribute_value, bool):
-        if attribute_value:
-          attribute_value = 'true'
-        else:
-          attribute_value = 'false'
-
-      elif isinstance(attribute_value, int):
-        attribute_value = f'{attribute_value:d}'
-
-      elif isinstance(attribute_value, float):
-        attribute_value = f'{attribute_value:.0f}'
-
-      values.append(f'"{name:s}":{attribute_value:s}')
-
-    values_string = ','.join(values)
-
-    return f'{{{values_string:s}}}'
+    pass
 
 
 class LocationClientManagerStateFormatStringDecoder(
@@ -800,15 +575,7 @@ class LocationClientManagerStateFormatStringDecoder(
     Returns:
       str: formatted location client manager state value.
     """
-    if len(value) != 8:
-      return '<decode: unsupported value>'
-
-    data_type_map = self._GetDataTypeMap('client_manager_state_tracker_state')
-
-    tracker_state = self._ReadStructureFromByteStream(
-        value, 0, data_type_map, 'client manager state tracker state')
-
-    return self._FormatStructure(tracker_state, self._VALUE_MAPPINGS)
+    pass
 
 
 class LocationLocationManagerStateFormatStringDecoder(
@@ -864,20 +631,7 @@ class LocationLocationManagerStateFormatStringDecoder(
     Returns:
       str: formatted location location manager state value.
     """
-    value_size = len(value)
-    if value_size == 64:
-      data_type_name = 'location_manager_state_tracker_state_v1'
-    elif value_size == 72:
-      data_type_name = 'location_manager_state_tracker_state_v2'
-    else:
-      return '<decode: unsupported value>'
-
-    data_type_map = self._GetDataTypeMap(data_type_name)
-
-    tracker_state = self._ReadStructureFromByteStream(
-        value, 0, data_type_map, 'location manager state tracker state')
-
-    return self._FormatStructure(tracker_state, self._VALUE_MAPPINGS)
+    pass
 
 
 class LocationClientAuthorizationStatusFormatStringDecoder(
@@ -902,12 +656,7 @@ class LocationClientAuthorizationStatusFormatStringDecoder(
     Returns:
       str: formatted client authorization status value.
     """
-    integer_value = int.from_bytes(value, 'little', signed=False)
-
-    string_value = self._VALUES.get(
-        integer_value, f'<decode: unknown value: {integer_value:d}>')
-
-    return f'"{string_value:s}"'
+    pass
 
 
 class LocationEscapeOnlyFormatStringDecoder(BaseFormatStringDecoder):
@@ -924,16 +673,7 @@ class LocationEscapeOnlyFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted location value.
     """
-    # Note that the string data does not necessarily include an end-of-string
-    # character.
-
-    try:
-      string_value = value.decode('utf-8').rstrip('\x00')
-    except UnicodeDecodeError:
-      return '<decode: unsupported value>'
-
-    string_value = string_value.replace('/', '\\/')
-    return f'"{string_value:s}"'
+    pass
 
 
 class LocationSQLiteResultFormatStringDecoder(BaseFormatStringDecoder):
@@ -984,14 +724,7 @@ class LocationSQLiteResultFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted SQLite result value.
     """
-    if len(value) != 4:
-      return '<decode: unsupported value>'
-
-    integer_value = int.from_bytes(value, 'little', signed=False)
-    string_value = self._SQLITE_RESULTS.get(
-        integer_value, f'<decode: unknown value: {integer_value:d}>')
-
-    return f'"{string_value:s}"'
+    pass
 
 
 class MaskHashFormatStringDecoder(BaseFormatStringDecoder):
@@ -1008,13 +741,7 @@ class MaskHashFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted value as a mask hash.
     """
-    if not value:
-      value_string = '(null)'
-    else:
-      base64_string = base64.b64encode(value).decode('ascii')
-      value_string = f'\'{base64_string:s}\''
-
-    return f'<mask.hash: {value_string:s}>'
+    pass
 
 
 class BaseMDNSDNSStructureFormatStringDecoder(
@@ -1074,25 +801,7 @@ class BaseMDNSDNSStructureFormatStringDecoder(
     Returns:
       str: formatted flags value.
     """
-    reponse_code = flags & self._RESPONSE_CODE_BITMASK
-    reponse_code = self._RESPONSE_CODES.get(reponse_code, '?')
-
-    flag_names = []
-
-    for bitmask, name in self._FLAG_NAMES:
-      if flags & bitmask:
-        flag_names.append(name)
-
-    flag_names = ', '.join(flag_names)
-
-    operation = (flags & self._OPERATION_BITMASK) >> 11
-    operation_name = self._OPERATION_NAMES.get(operation, '?')
-
-    query_or_response = (
-        'R' if flags & self._RESPONSE_OR_QUERY_BITMASK else 'Q')
-
-    return (f'{query_or_response:s}/{operation_name:s}, {flag_names:s}, '
-            f'{reponse_code:s}')
+    pass
 
 
 class MDNSDNSCountersFormatStringDecoder(
@@ -1110,18 +819,7 @@ class MDNSDNSCountersFormatStringDecoder(
     Returns:
       str: formatted mDNS DNS counters value.
     """
-    if len(value) != 8:
-      return '<decode: unsupported value>'
-
-    data_type_map = self._GetDataTypeMap('mdsn_dns_counters')
-
-    dns_counters = self._ReadStructureFromByteStream(
-        value, 0, data_type_map, 'DNS counters')
-
-    return (f'{dns_counters.number_of_questions:d}/'
-            f'{dns_counters.number_of_answers:d}/'
-            f'{dns_counters.number_of_authority_records:d}/'
-            f'{dns_counters.number_of_additional_records:d}')
+    pass
 
 
 class MDNSDNSHeaderFormatStringDecoder(BaseMDNSDNSStructureFormatStringDecoder):
@@ -1138,24 +836,7 @@ class MDNSDNSHeaderFormatStringDecoder(BaseMDNSDNSStructureFormatStringDecoder):
     Returns:
       str: formatted mDNS DNS header value.
     """
-    if len(value) != 12:
-      return '<decode: unsupported value>'
-
-    data_type_map = self._GetDataTypeMap('mdsn_dns_header')
-
-    dns_header = self._ReadStructureFromByteStream(
-        value, 0, data_type_map, 'DNS header')
-
-    formatted_flags = self._FormatFlags(dns_header.flags)
-
-    return (f'id: 0x{dns_header.identifier:04X} '
-            f'({dns_header.identifier:d}), '
-            f'flags: 0x{dns_header.flags:04X} '
-            f'({formatted_flags:s}), counts: '
-            f'{dns_header.number_of_questions:d}/'
-            f'{dns_header.number_of_answers:d}/'
-            f'{dns_header.number_of_authority_records:d}/'
-            f'{dns_header.number_of_additional_records:d}')
+    pass
 
 
 class MDNSDNSIdentifierAndFlagsFormatStringDecoder(
@@ -1173,20 +854,7 @@ class MDNSDNSIdentifierAndFlagsFormatStringDecoder(
     Returns:
       str: formatted mDNS DNS identifier and flags value.
     """
-    if len(value) != 8:
-      return '<decode: unsupported value>'
-
-    data_type_map = self._GetDataTypeMap('mdsn_dns_identifier_and_flags')
-
-    dns_identifier_and_flags = self._ReadStructureFromByteStream(
-        value, 0, data_type_map, 'DNS identifier and flags')
-
-    formatted_flags = self._FormatFlags(dns_identifier_and_flags.flags)
-
-    return (f'id: 0x{dns_identifier_and_flags.identifier:04X} '
-            f'({dns_identifier_and_flags.identifier:d}), '
-            f'flags: 0x{dns_identifier_and_flags.flags:04X} '
-            f'({formatted_flags:s})')
+    pass
 
 
 class MDNSProtocolFormatStringDecoder(BaseFormatStringDecoder):
@@ -1208,13 +876,7 @@ class MDNSProtocolFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted mDNS protocol value.
     """
-    if len(value) != 4:
-      return '<decode: unsupported value>'
-
-    integer_value = int.from_bytes(value, 'little', signed=False)
-
-    return self._PROTOCOLS.get(
-        integer_value, f'<decode: unknown value: {integer_value:d}>')
+    pass
 
 
 class MDNSReasonFormatStringDecoder(BaseFormatStringDecoder):
@@ -1238,13 +900,7 @@ class MDNSReasonFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted mDNS reason value.
     """
-    if len(value) != 4:
-      return '<decode: unsupported value>'
-
-    integer_value = int.from_bytes(value, 'little', signed=False)
-
-    return self._REASONS.get(
-        integer_value, f'<decode: unknown value: {integer_value:d}>')
+    pass
 
 
 class MDNSResourceRecordTypeFormatStringDecoder(BaseFormatStringDecoder):
@@ -1310,13 +966,7 @@ class MDNSResourceRecordTypeFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted mDNS resource record type value.
     """
-    if len(value) != 4:
-      return '<decode: unsupported value>'
-
-    integer_value = int.from_bytes(value, 'little', signed=False)
-
-    return self._RECORD_TYPES.get(
-        integer_value, f'<decode: unknown value: {integer_value:d}>')
+    pass
 
 
 class OpenDirectoryErrorFormatStringDecoder(BaseFormatStringDecoder):
@@ -1399,13 +1049,7 @@ class OpenDirectoryErrorFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted Open Directory error value.
     """
-    if len(value) != 4:
-      return '<decode: unsupported value>'
-
-    integer_value = int.from_bytes(value, 'little', signed=False)
-
-    return self._ERROR_CODES.get(
-        integer_value, f'<decode: unknown value: {integer_value:d}>')
+    pass
 
 
 class OpenDirectoryMembershipDetailsFormatStringDecoder(
@@ -1437,26 +1081,7 @@ class OpenDirectoryMembershipDetailsFormatStringDecoder(
     Returns:
       str: formatted Open Directory membership details value.
     """
-    if len(value) < 1:
-      return '<decode: unsupported value>'
-
-    type_indicator = value[0]
-    type_name, data_type_map_name = self._TYPES.get(
-        type_indicator, (None, None))
-    if not data_type_map_name:
-      return f'ERROR: unsupported type: 0x{type_indicator:02x}'
-
-    data_type_map = self._GetDataTypeMap(data_type_map_name)
-
-    membership_details = self._ReadStructureFromByteStream(
-        value[1:], 1, data_type_map, 'Membership details')
-
-    if data_type_map_name == 'membership_details_with_name':
-      return (f'{type_name:s}: {membership_details.name:s}@'
-              f'{membership_details.domain:s}')
-
-    return (f'{type_name:s}: {membership_details.identifier:d}@'
-            f'{membership_details.domain:s}')
+    pass
 
 
 class OpenDirectoryMembershipTypeFormatStringDecoder(BaseFormatStringDecoder):
@@ -1486,13 +1111,7 @@ class OpenDirectoryMembershipTypeFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted Open Directory membership type value.
     """
-    if len(value) != 4:
-      return '<decode: unsupported value>'
-
-    integer_value = int.from_bytes(value, 'little', signed=False)
-
-    return self._TYPES.get(
-        integer_value, f'<decode: unknown value: {integer_value:d}>')
+    pass
 
 
 class SignedIntegerFormatStringDecoder(BaseFormatStringDecoder):
@@ -1509,17 +1128,7 @@ class SignedIntegerFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted signed integer value.
     """
-    if len(value) not in (1, 2, 4, 8):
-      return '<decode: unsupported value>'
-
-    integer_value = int.from_bytes(value, 'little', signed=True)
-
-    if format_string_operator:
-      format_string = format_string_operator.GetPythonFormatString()
-    else:
-      format_string = '{0:d}'
-
-    return format_string.format(integer_value)
+    pass
 
 
 class SignpostDescriptionAttributeFormatStringDecoder(BaseFormatStringDecoder):
@@ -1536,66 +1145,7 @@ class SignpostDescriptionAttributeFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted Signpost value.
     """
-    specifier = getattr(format_string_operator, 'specifier', 's')
-    value_size = len(value)
-
-    if not value:
-      string_value = ''
-
-    elif specifier in ('a', 'A', 'e', 'E', 'f', 'F', 'g', 'G'):
-      if value_size not in (4, 8):
-        return '<decode: unsupported value>'
-
-      if value_size == 4:
-        float_value = struct.unpack('<f', value)
-      else:
-        float_value = struct.unpack('<d', value)
-
-      string_value = '{0:.16g}'.format(float_value[0])
-
-    elif specifier in ('c', 'C', 'o', 'O', 'p', 'u', 'U', 'x', 'X'):
-      if value_size not in (1, 2, 4, 8):
-        return '<decode: unsupported value>'
-
-      integer_value = int.from_bytes(value, 'little', signed=False)
-
-      if format_string_operator:
-        format_string = format_string_operator.GetPythonFormatString()
-      else:
-        format_string = '{0:d}'
-
-      string_value = format_string.format(integer_value)
-
-    elif specifier in ('d', 'D', 'i', 'm'):
-      if value_size not in (1, 2, 4, 8):
-        return '<decode: unsupported value>'
-
-      integer_value = int.from_bytes(value, 'little', signed=True)
-
-      if format_string_operator:
-        format_string = format_string_operator.GetPythonFormatString()
-      else:
-        format_string = '{0:d}'
-
-      string_value = format_string.format(integer_value)
-
-    elif specifier in ('@', 's', 'S'):
-      try:
-        string_value = value.decode('utf-8').rstrip('\x00')
-      except UnicodeDecodeError:
-        return '<decode: unsupported value>'
-
-      if format_string_operator:
-        format_string = format_string_operator.GetPythonFormatString()
-      else:
-        format_string = '{0:s}'
-
-      string_value = format_string.format(string_value)
-
-    else:
-      return '<decode: unsupported value>'
-
-    return string_value
+    pass
 
   def FormatValue(self, value, format_string_operator=None):
     """Formats a Signpost description attribute value.
@@ -1608,11 +1158,7 @@ class SignpostDescriptionAttributeFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted Signpost description attribute value.
     """
-    string_value = self._GetStringValue(
-        value, format_string_operator=format_string_operator)
-
-    return (f'__##__signpost.description#____#attribute'
-            f'#_##_#{string_value:s}##__##')
+    pass
 
 
 class SignpostDescriptionTimeFormatStringDecoder(BaseFormatStringDecoder):
@@ -1638,13 +1184,7 @@ class SignpostDescriptionTimeFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted Signpost description time value.
     """
-    if len(value) != 8:
-      return '<decode: unsupported value>'
-
-    integer_value = int.from_bytes(value, 'little', signed=False)
-
-    return (f'__##__signpost.description#____#{self._time:s}_time'
-            f'#_##_#{integer_value:d}##__##')
+    pass
 
 
 class SignpostTelemetryNumberFormatStringDecoder(BaseFormatStringDecoder):
@@ -1670,66 +1210,7 @@ class SignpostTelemetryNumberFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted Signpost value.
     """
-    specifier = getattr(format_string_operator, 'specifier', 's')
-    value_size = len(value)
-
-    if not value:
-      string_value = ''
-
-    elif specifier in ('a', 'A', 'e', 'E', 'f', 'F', 'g', 'G'):
-      if value_size not in (4, 8):
-        return '<decode: unsupported value>'
-
-      if value_size == 4:
-        float_value = struct.unpack('<f', value)
-      else:
-        float_value = struct.unpack('<d', value)
-
-      string_value = '{0:.16g}'.format(float_value[0])
-
-    elif specifier in ('c', 'C', 'o', 'O', 'p', 'u', 'U', 'x', 'X'):
-      if value_size not in (1, 2, 4, 8):
-        return '<decode: unsupported value>'
-
-      integer_value = int.from_bytes(value, 'little', signed=False)
-
-      if format_string_operator:
-        format_string = format_string_operator.GetPythonFormatString()
-      else:
-        format_string = '{0:d}'
-
-      string_value = format_string.format(integer_value)
-
-    elif specifier in ('d', 'D', 'i', 'm'):
-      if value_size not in (1, 2, 4, 8):
-        return '<decode: unsupported value>'
-
-      integer_value = int.from_bytes(value, 'little', signed=True)
-
-      if format_string_operator:
-        format_string = format_string_operator.GetPythonFormatString()
-      else:
-        format_string = '{0:d}'
-
-      string_value = format_string.format(integer_value)
-
-    elif specifier in ('@', 's', 'S'):
-      try:
-        string_value = value.decode('utf-8').rstrip('\x00')
-      except UnicodeDecodeError:
-        return '<decode: unsupported value>'
-
-      if format_string_operator:
-        format_string = format_string_operator.GetPythonFormatString()
-      else:
-        format_string = '{0:s}'
-
-      string_value = format_string.format(string_value)
-
-    else:
-      return '<decode: unsupported value>'
-
-    return string_value
+    pass
 
   def FormatValue(self, value, format_string_operator=None):
     """Formats a Signpost telemetry number value.
@@ -1742,11 +1223,7 @@ class SignpostTelemetryNumberFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted Signpost telemetry number value.
     """
-    string_value = self._GetStringValue(
-        value, format_string_operator=format_string_operator)
-
-    return (f'__##__signpost.telemetry#____#number{self._number}'
-            f'#_##_#{string_value:s}##__##')
+    pass
 
 
 class SignpostTelemetryStringFormatStringDecoder(BaseFormatStringDecoder):
@@ -1772,13 +1249,7 @@ class SignpostTelemetryStringFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted Signpost telemetry string value.
     """
-    try:
-      string_value = value.decode('utf-8').rstrip('\x00')
-    except UnicodeDecodeError:
-      return '<decode: unsupported value>'
-
-    return (f'__##__signpost.telemetry#____#string{self._number}'
-            f'#_##_#{string_value:s}##__##')
+    pass
 
 
 class SocketAddressFormatStringDecoder(BaseFormatStringDecoder):
@@ -1795,31 +1266,7 @@ class SocketAddressFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted socket address value.
     """
-    value_size = len(value)
-    if value_size == 0:
-      return '<NULL>'
-
-    if value_size >= 2:
-      address_family = value[1]
-      if address_family == 2 and value_size == 16:
-        ipv4_address = value[4:8]
-        return '.'.join([f'{octet:d}' for octet in ipv4_address])
-
-      if address_family == 30 and value_size == 28:
-        ipv6_address = value[8:24]
-        # Note that socket.inet_ntop() is not supported on Windows.
-        octet_pairs = zip(ipv6_address[0::2], ipv6_address[1::2])
-        octet_pairs = [octet1 << 8 | octet2 for octet1, octet2 in octet_pairs]
-        string_segments = [
-            f'{octet_pair:04x}' if octet_pair else ''
-            for octet_pair in octet_pairs]
-        ip_string = ':'.join(string_segments)
-        # TODO: find a more elegant solution.
-        if ip_string == ':::::::':
-          ip_string = '::'
-        return ip_string
-
-    return '<decode: unsupported value>'
+    pass
 
 
 class StringFormatStringDecoder(BaseFormatStringDecoder):
@@ -1836,23 +1283,7 @@ class StringFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted string value.
     """
-    if not value:
-      return '(null)'
-
-    # Note that the string data does not necessarily include an end-of-string
-    # character.
-
-    try:
-      string_value = value.decode('utf-8').rstrip('\x00')
-    except UnicodeDecodeError:
-      return '<decode: unsupported value>'
-
-    if format_string_operator:
-      format_string = format_string_operator.GetPythonFormatString()
-    else:
-      format_string = '{0:s}'
-
-    return format_string.format(string_value)
+    pass
 
 
 class UnsignedIntegerFormatStringDecoder(BaseFormatStringDecoder):
@@ -1869,21 +1300,7 @@ class UnsignedIntegerFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted unsigned integer value.
     """
-    if len(value) not in (1, 2, 4, 8):
-      return '<decode: unsupported value>'
-
-    integer_value = int.from_bytes(value, 'little', signed=False)
-
-    if format_string_operator:
-      if (integer_value == 0 and format_string_operator.flags == '#' and
-          format_string_operator.specifier == 'x'):
-        return f'{integer_value:x}'
-
-      format_string = format_string_operator.GetPythonFormatString()
-    else:
-      format_string = '{0:d}'
-
-    return format_string.format(integer_value)
+    pass
 
 
 class UUIDFormatStringDecoder(BaseFormatStringDecoder):
@@ -1900,8 +1317,7 @@ class UUIDFormatStringDecoder(BaseFormatStringDecoder):
     Returns:
       str: formatted UUID value.
     """
-    uuid_value = uuid.UUID(bytes=value)
-    return f'{uuid_value!s}'.upper()
+    pass
 
 
 class WindowsNTSecurityIdentifierFormatStringDecoder(
@@ -1923,22 +1339,7 @@ class WindowsNTSecurityIdentifierFormatStringDecoder(
     Returns:
       str: formatted Windows NT security identifier (SID) value.
     """
-    if len(value) < 8:
-      return '<decode: unsupported value>'
-
-    data_type_map = self._GetDataTypeMap('windows_nt_security_identifier')
-
-    security_identifier = self._ReadStructureFromByteStream(
-        value, 0, data_type_map, 'Windows NT security identifier (SID)')
-
-    authority = security_identifier.authority_lower | (
-        security_identifier.authority_upper << 32)
-    sub_authorities = '-'.join([
-        f'{sub_authority:d}'
-        for sub_authority in security_identifier.sub_authorities])
-
-    return (f'S-{security_identifier.revision_number}-'
-            f'{authority:d}-{sub_authorities:s}')
+    pass
 
 
 class DSCFile(data_format.BinaryDataFile):
@@ -1985,28 +1386,7 @@ class DSCFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file header cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('dsc_file_header')
-
-    file_header, _ = self._ReadStructureFromFileObject(
-        file_object, 0, data_type_map, 'file header')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('dsc_file_header', None)
-      self._DebugPrintStructureObject(file_header, debug_info)
-
-    if file_header.signature != b'hcsd':
-      raise errors.ParseError('Unsupported signature.')
-
-    format_version = (
-        file_header.major_format_version, file_header.minor_format_version)
-    if format_version not in self._SUPPORTED_FORMAT_VERSIONS:
-      format_version_string = '.'.join([
-          f'{file_header.major_format_version:d}',
-          f'{file_header.minor_format_version:d}'])
-      raise errors.ParseError(
-          f'Unsupported format version: {format_version_string:s}')
-
-    return file_header
+    pass
 
   def _ReadImagePath(self, file_object, file_offset):
     """Reads an image path.
@@ -2022,15 +1402,7 @@ class DSCFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the image path cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('cstring')
-
-    image_path, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'Image path')
-
-    if self._debug:
-      self._DebugPrintValue('Image path', image_path)
-
-    return image_path
+    pass
 
   def _ReadRangeDescriptors(
       self, file_object, file_offset, version, number_of_ranges):
@@ -2049,34 +1421,7 @@ class DSCFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    if version not in (1, 2):
-      raise errors.ParseError(f'Unsupported format version: {version:d}.')
-
-    if version == 1:
-      data_type_map_name = 'dsc_range_descriptor_v1'
-      description = 'range descriptor v1'
-    else:
-      data_type_map_name = 'dsc_range_descriptor_v2'
-      description = 'range descriptor v2'
-
-    data_type_map = self._GetDataTypeMap(data_type_map_name)
-
-    for _ in range(number_of_ranges):
-      range_descriptor, record_size = self._ReadStructureFromFileObject(
-          file_object, file_offset, data_type_map, description)
-
-      file_offset += record_size
-
-      if self._debug:
-        debug_info = self._DEBUG_INFORMATION.get('dsc_range_descriptor', None)
-        self._DebugPrintStructureObject(range_descriptor, debug_info)
-
-      dsc_range = DSCRange()
-      dsc_range.data_offset = range_descriptor.data_offset
-      dsc_range.range_offset = range_descriptor.range_offset
-      dsc_range.range_size = range_descriptor.range_size
-      dsc_range.uuid_index = range_descriptor.uuid_descriptor_index
-      yield dsc_range
+    pass
 
   def _ReadString(self, file_object, file_offset):
     """Reads a string.
@@ -2092,15 +1437,7 @@ class DSCFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the string cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('cstring')
-
-    format_string, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'string')
-
-    if self._debug:
-      self._DebugPrintValue('String', format_string)
-
-    return format_string
+    pass
 
   def _ReadUUIDDescriptors(
       self, file_object, file_offset, version, number_of_uuids):
@@ -2119,37 +1456,7 @@ class DSCFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    if version not in (1, 2):
-      raise errors.ParseError(f'Unsupported format version: {version:d}.')
-
-    if version == 1:
-      data_type_map_name = 'dsc_uuid_descriptor_v1'
-      description = 'UUID descriptor v1'
-    else:
-      data_type_map_name = 'dsc_uuid_descriptor_v2'
-      description = 'UUID descriptor v2'
-
-    data_type_map = self._GetDataTypeMap(data_type_map_name)
-
-    for _ in range(number_of_uuids):
-      uuid_descriptor, record_size = self._ReadStructureFromFileObject(
-          file_object, file_offset, data_type_map, description)
-
-      file_offset += record_size
-
-      if self._debug:
-        debug_info = self._DEBUG_INFORMATION.get('dsc_uuid_descriptor', None)
-        self._DebugPrintStructureObject(uuid_descriptor, debug_info)
-
-      dsc_uuid = DSCUUID()
-      dsc_uuid.image_identifier = uuid_descriptor.image_identifier
-      dsc_uuid.text_offset = uuid_descriptor.text_offset
-      dsc_uuid.text_size = uuid_descriptor.text_size
-
-      dsc_uuid.image_path = self._ReadImagePath(
-          file_object, uuid_descriptor.path_offset)
-
-      yield dsc_uuid
+    pass
 
   def GetImageValues(self, string_reference, is_dynamic):
     """Retrieves image values.
@@ -2164,33 +1471,7 @@ class DSCFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the image values cannot be read.
     """
-    for dsc_range in self.ranges:
-      if is_dynamic:
-        range_offset = dsc_range.text_offset
-        range_size = dsc_range.text_size
-      else:
-        range_offset = dsc_range.range_offset
-        range_size = dsc_range.range_size
-
-      if string_reference < range_offset:
-        continue
-
-      relative_offset = string_reference - range_offset
-      if relative_offset <= range_size:
-        if is_dynamic:
-          string = '%s'
-        else:
-          file_offset = dsc_range.data_offset + relative_offset
-          string = self._ReadString(self._file_object, file_offset)
-
-        return ImageValues(
-            identifier=dsc_range.image_identifier, path=dsc_range.image_path,
-            string=string, text_offset=dsc_range.text_offset)
-
-    # TODO: if string_reference is invalid use:
-    # "<Invalid shared cache format string offset>"
-
-    return None
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads a shared-cache strings (dsc) file-like object.
@@ -2201,27 +1482,7 @@ class DSCFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    file_header = self._ReadFileHeader(file_object)
-
-    file_offset = file_object.tell()
-
-    self.ranges = list(self._ReadRangeDescriptors(
-        file_object, file_offset, file_header.major_format_version,
-        file_header.number_of_ranges))
-
-    file_offset = file_object.tell()
-
-    self.uuids = list(self._ReadUUIDDescriptors(
-        file_object, file_offset, file_header.major_format_version,
-        file_header.number_of_uuids))
-
-    for dsc_range in self.ranges:
-      dsc_uuid = self.uuids[dsc_range.uuid_index]
-
-      dsc_range.image_identifier = dsc_uuid.image_identifier
-      dsc_range.image_path = dsc_uuid.image_path
-      dsc_range.text_offset = dsc_uuid.text_offset
-      dsc_range.text_size = dsc_uuid.text_size
+    pass
 
 
 class TimesyncDatabaseFile(data_format.BinaryDataFile):
@@ -2269,29 +1530,7 @@ class TimesyncDatabaseFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    signature = self._ReadData(file_object, file_offset, 2, 'signature')
-
-    if signature == self._BOOT_RECORD_SIGNATURE:
-      data_type_map = self._boot_record_data_type_map
-      description = 'boot record'
-      debug_info = self._DEBUG_INFORMATION.get('timesync_boot_record', None)
-
-    elif signature == self._SYNC_RECORD_SIGNATURE:
-      data_type_map = self._sync_record_data_type_map
-      description = 'sync record'
-      debug_info = self._DEBUG_INFORMATION.get('timesync_sync_record', None)
-
-    else:
-      signature = repr(signature)
-      raise errors.ParseError(f'Unsupported signature: {signature:s}.')
-
-    record, bytes_read = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, description)
-
-    if self._debug:
-      self._DebugPrintStructureObject(record, debug_info)
-
-    return record, bytes_read
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads a timesync file-like object.
@@ -2302,7 +1541,7 @@ class TimesyncDatabaseFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    return
+    pass
 
   def ReadRecords(self):
     """Reads a timesync records.
@@ -2313,13 +1552,7 @@ class TimesyncDatabaseFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    file_offset = 0
-
-    while file_offset < self._file_size:
-      record, _ = self._ReadRecord(self._file_object, file_offset)
-      yield record
-
-      file_offset += record.record_size
+    pass
 
 
 class TraceV3File(data_format.BinaryDataFile):
@@ -2553,39 +1786,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if a process information entry already exists.
     """
-    self._catalog_strings_map = self._GetCatalogSubSystemStringMap(catalog)
-
-    self._catalog_process_information_entries = {}
-
-    for process_information_entry in catalog.process_information_entries:
-      if process_information_entry.main_uuid_index >= 0:
-        process_information_entry.main_uuid = catalog.uuids[
-            process_information_entry.main_uuid_index]
-
-      if process_information_entry.dsc_uuid_index >= 0:
-        process_information_entry.dsc_uuid = catalog.uuids[
-            process_information_entry.dsc_uuid_index]
-
-      if self._debug:
-        for sub_system_entry in process_information_entry.sub_system_entries:
-          sub_system = self._catalog_strings_map.get(
-              sub_system_entry.sub_system_offset, None)
-          category = self._catalog_strings_map.get(
-              sub_system_entry.category_offset, None)
-
-          self._DebugPrintText((
-              f'Identifier: {sub_system_entry.identifier:d}, '
-              f'Sub system: {sub_system:s}, Category: {category:s}\n'))
-
-        self._DebugPrintText('\n')
-
-      proc_id = (f'{process_information_entry.proc_id_upper:d}@'
-                 f'{process_information_entry.proc_id_lower:d}')
-      if proc_id in self._catalog_process_information_entries:
-        raise errors.ParseError(f'proc_id: {proc_id:s} already set')
-
-      self._catalog_process_information_entries[proc_id] = (
-          process_information_entry)
+    pass
 
   def _CalculateFormatStringReference(
       self, tracepoint_data_object, string_reference):
@@ -2598,27 +1799,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       tuple[int, bool]: string reference and dynamic flag.
     """
-    is_dynamic = bool(string_reference & 0x80000000 != 0)
-    if is_dynamic:
-      string_reference &= 0x7fffffff
-
-    large_offset_data = getattr(
-        tracepoint_data_object, 'large_offset_data', None)
-    large_shared_cache_data = getattr(
-        tracepoint_data_object, 'large_shared_cache_data', None)
-
-    if large_shared_cache_data:
-      string_reference |= large_shared_cache_data << 31
-
-    elif large_offset_data:
-      string_reference |= large_offset_data << 31
-
-    if self._debug:
-      value_string, _ = self._FormatIntegerAsHexadecimal8(string_reference)
-      self._DebugPrintValue('Calculated format string reference', value_string)
-      self._DebugPrintText('\n')
-
-    return string_reference, is_dynamic
+    pass
 
   def _CalculateNameStringReference(self, tracepoint_data_object):
     """Calculates the name string reference.
@@ -2629,25 +1810,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       tuple[int, bool]: string reference and dynamic flag.
     """
-    string_reference = getattr(
-        tracepoint_data_object, 'name_string_reference_lower', None) or 0
-    is_dynamic = bool(string_reference & 0x80000000 != 0)
-
-    if is_dynamic:
-      string_reference &= 0x7fffffff
-
-    large_offset_data = getattr(
-        tracepoint_data_object, 'name_string_reference_upper', None)
-
-    if large_offset_data:
-      string_reference |= large_offset_data << 31
-
-    if self._debug:
-      value_string, _ = self._FormatIntegerAsHexadecimal8(string_reference)
-      self._DebugPrintValue('Calculated name string reference', value_string)
-      self._DebugPrintText('\n')
-
-    return string_reference, is_dynamic
+    pass
 
   def _CalculateProgramCounter(self, tracepoint_data_object, image_text_offset):
     """Calculates the program counter.
@@ -2659,42 +1822,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       int: program counter.
     """
-    load_address = getattr(
-        tracepoint_data_object, 'load_address_upper', None) or 0
-    load_address <<= 32
-    load_address |= tracepoint_data_object.load_address_lower
-
-    large_offset_data = getattr(
-        tracepoint_data_object, 'large_offset_data', None)
-    large_shared_cache_data = getattr(
-        tracepoint_data_object, 'large_shared_cache_data', None)
-
-    if large_shared_cache_data:
-      calculated_large_offset_data = large_shared_cache_data >> 1
-      if (large_offset_data and
-          large_offset_data != calculated_large_offset_data):
-        load_address |= large_offset_data << 32
-      else:
-        load_address |= large_shared_cache_data << 31
-
-    elif large_offset_data:
-      load_address |= large_offset_data << 31
-
-    program_counter = load_address - image_text_offset
-
-    if self._debug:
-      value_string, _ = self._FormatIntegerAsHexadecimal8(load_address)
-      self._DebugPrintValue('Load address', value_string)
-
-      value_string, _ = self._FormatIntegerAsHexadecimal8(image_text_offset)
-      self._DebugPrintValue('Image text offset', value_string)
-
-      value_string, _ = self._FormatIntegerAsHexadecimal8(program_counter)
-      self._DebugPrintValue('Program counter', value_string)
-
-      self._DebugPrintText('\n')
-
-    return program_counter
+    pass
 
   def _DecodeValue(
       self, string_formatter, value_index, value_data, precision=None):
@@ -2709,24 +1837,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       str: decoded value.
     """
-    if not string_formatter:
-      return '<decode: missing string formatter>'
-
-    decoder_names = string_formatter.GetDecoderNamesByIndex(value_index)
-    if not decoder_names:
-      return '<decode: missing decoder>'
-
-    decoder_object = self._FORMAT_STRING_DECODERS.get(decoder_names[0], None)
-    if not decoder_object:
-      return f'<decode: unsupported decoder: {decoder_names[0]:s}>'
-
-    # TODO: add support for precision
-    _ = precision
-
-    format_string_operator = string_formatter.GetFormatStringOperator(
-        value_index)
-    return decoder_object.FormatValue(
-        value_data, format_string_operator=format_string_operator)
+    pass
 
   def _FormatArrayOfStrings(self, array_of_strings):
     """Formats an array of strings.
@@ -2737,10 +1848,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       str: formatted array of strings.
     """
-    value = '\n'.join([
-        f'\t[{string_index:03d}] {string:s}'
-        for string_index, string in enumerate(array_of_strings)])
-    return f'{value:s}\n'
+    pass
 
   def _FormatArrayOfCatalogSubSystemEntries(self, array):
     """Formats an array of catalog sub system entries.
@@ -2752,12 +1860,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       str: formatted array of catalog sub system entries.
     """
-    value = '\n'.join([
-        (f'\tidentifier: {entry.identifier:d}, '
-         f'sub_system_offset: {entry.sub_system_offset:d}, '
-         f'category_offset: {entry.category_offset:d}')
-        for entry in array])
-    return f'{value:s}\n'
+    pass
 
   def _FormatArrayOfCatalogUUIDEntries(self, array):
     """Formats an array of catalog UUID entries.
@@ -2768,12 +1871,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       str: formatted array of catalog UUID entries.
     """
-    value = '\n'.join([
-        (f'\tload address: 0x{entry.load_address_upper:04x}'
-         f'{entry.load_address_lower:08x}, size: {entry.size:d}, '
-         f'UUID index: {entry.uuid_index:d}, unknown1: 0x{entry.unknown1:x}')
-        for entry in array])
-    return f'{value:s}\n'
+    pass
 
   def _FormatArrayOfUUIDS(self, array_of_uuids):
     """Formats an array of UUIDs.
@@ -2784,10 +1882,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       str: formatted array of UUIDs.
     """
-    value = '\n'.join([
-        f'\t[{uuid_index:03d}] {uuid!s}'
-        for uuid_index, uuid in enumerate(array_of_uuids)])
-    return f'{value:s}\n'
+    pass
 
   def _FormatChunkTag(self, integer):
     """Formats a chunk tag.
@@ -2798,11 +1893,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       str: integer formatted as chunk tag.
     """
-    description = self._CHUNK_TAG_DESCRIPTIONS.get(integer, None)
-    if description:
-      return f'0x{integer:08x} ({description:s})'
-
-    return f'0x{integer:08x}'
+    pass
 
   def _FormatDataRange(self, data_range):
     """Formats a data range.
@@ -2813,7 +1904,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       str: formatted data range.
     """
-    return f'offset: 0x{data_range.offset:04x}, size: {data_range.size:d}'
+    pass
 
   def _FormatFirehoseStreamType(self, integer):
     """Formats a firehose stream type.
@@ -2824,11 +1915,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       str: integer formatted as firehose stream type.
     """
-    description = self._STREAM_TYPE_DESCRIPTIONS.get(integer, None)
-    if description:
-      return f'0x{integer:02x} ({description:s})'
-
-    return f'0x{integer:02x}'
+    pass
 
   def _FormatFirehoseTracepointFlags(self, integer):
     """Formats firehost tracepoint flags.
@@ -2840,45 +1927,7 @@ class TraceV3File(data_format.BinaryDataFile):
       tuple[str, bool]: integer formatted as firehost tracepoint flags and
           False to indicate there should be no new line after value description.
     """
-    lines = [f'0x{integer:04x}']
-
-    if integer & 0x0001:
-      lines.append('\tHas current activity identfier (0x0001)')
-
-    strings_file_type = integer & 0x000e
-    if strings_file_type == 0x0002:
-      lines.append('\tStrings in uuidtext file by proc_id (0x0002)')
-    elif strings_file_type == 0x0004:
-      lines.append('\tStrings in DSC file (0x0004)')
-    elif strings_file_type == 0x0008:
-      lines.append('\tStrings in uuidtext file by reference (0x0008)')
-    elif strings_file_type == 0x000a:
-      lines.append('\tStrings in uuidtext file by identifier (0x000a)')
-    elif strings_file_type == 0x000c:
-      lines.append('\tStrings in DSC file (0x000c)')
-
-    if integer & 0x0010:
-      lines.append('\tHas process identifier (PID) value (0x0010)')
-    if integer & 0x0020:
-      lines.append('\tHas large offset data (0x0020)')
-
-    if integer & 0x0100:
-      lines.append('\tHas private data range (0x0100)')
-    if integer & 0x0200:
-      lines.append('\tHas sub system value (0x0200)')
-    if integer & 0x0400:
-      lines.append('\tHas rules value (0x0400)')
-    if integer & 0x0800:
-      lines.append('\tHas data reference value (0x0800)')
-
-    if integer & 0x1000:
-      lines.append('\tHas backtrace (0x1000)')
-
-    if integer & 0x8000:
-      lines.append('\tHas name (0x8000)')
-
-    lines.extend(['', ''])
-    return '\n'.join(lines), False
+    pass
 
   def _FormatFirehoseTracepointLogType(self, integer):
     """Formats a firehose tracepoint log type.
@@ -2889,11 +1938,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       str: integer formatted as firehose tracepoint log type.
     """
-    description = self._LOG_TYPE_DESCRIPTIONS.get(integer, None)
-    if description:
-      return f'0x{integer:02x} ({description:s})'
-
-    return f'0x{integer:02x}'
+    pass
 
   def _FormatFirehoseTracepointRecordType(self, integer):
     """Formats a firehose tracepoint record type.
@@ -2904,11 +1949,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       str: integer formatted as firehose tracepoint record type.
     """
-    description = self._RECORD_TYPE_DESCRIPTIONS.get(integer, None)
-    if description:
-      return f'0x{integer:02x} ({description:s})'
-
-    return f'0x{integer:02x}'
+    pass
 
   def _FormatHeaderFlags(self, integer):
     """Formats header flags.
@@ -2920,15 +1961,7 @@ class TraceV3File(data_format.BinaryDataFile):
       tuple[str, bool]: integer formatted as header flags and False to indicate
           there should be no new line after value description.
     """
-    lines = [f'0x{integer:04x}']
-
-    if integer & 0x0001:
-      lines.append('\t(64bits)')
-    if integer & 0x0002:
-      lines.append('\t(is_boot)')
-
-    lines.extend(['', ''])
-    return '\n'.join(lines), False
+    pass
 
   def _GetCatalogSubSystemStringMap(self, catalog):
     """Retrieves a map of the catalog sub system strings and offsets.
@@ -2939,14 +1972,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       dict[int, str]: catalog sub system string per offset.
     """
-    strings_map = {}
-
-    map_offset = 0
-    for string in catalog.sub_system_strings:
-      strings_map[map_offset] = string
-      map_offset += len(string) + 1
-
-    return strings_map
+    pass
 
   def _GetDataItemsAndValuesData(
       self, proc_id, tracepoint_data_object, values_data, private_data,
@@ -2965,20 +1991,7 @@ class TraceV3File(data_format.BinaryDataFile):
       tuple[list[tracev3_data_item], bytes, bytes]: data items and values
           data and private data.
     """
-    data_reference = getattr(tracepoint_data_object, 'data_reference', None)
-    if not data_reference:
-      data_items = getattr(tracepoint_data_object, 'data_items', None)
-      return data_items, values_data, private_data
-
-    lookup_key = f'{proc_id:s}:{data_reference:04x}'
-    oversize_chunk = oversize_chunks.get(lookup_key, None)
-    if oversize_chunk:
-      return (oversize_chunk.data_items, oversize_chunk.values_data,
-              oversize_chunk.private_data)
-
-    # Seen in certain tracev3 files that oversize chunks can be missing.
-    # TODO: issue warning.
-    return None, values_data, private_data
+    pass
 
   def _GetDSCFile(self, uuid_string):
     """Retrieves a specific shared-cache strings (DSC) file.
@@ -2989,19 +2002,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       DSCFile: a shared-cache strings (DSC) file or None if not available.
     """
-    dsc_file = self._cached_dsc_files.get(uuid_string, None)
-    if not dsc_file:
-      dsc_file = self._OpenDSCFile(uuid_string)
-      if len(self._cached_dsc_files) >= self._MAXIMUM_CACHED_FILES:
-        _, cached_dsc_file = self._cached_dsc_files.popitem(last=True)
-        if cached_dsc_file:
-          cached_dsc_file.Close()
-
-      self._cached_dsc_files[uuid_string] = dsc_file
-
-    self._cached_dsc_files.move_to_end(uuid_string, last=False)
-
-    return dsc_file
+    pass
 
   def _GetImageValues(
       self, process_information_entry, firehose_tracepoint,
@@ -3022,118 +2023,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the image values cannot be retrieved.
     """
-    strings_file_type = firehose_tracepoint.flags & 0x000e
-
-    if strings_file_type not in self._SUPPORTED_STRINGS_FILE_TYPES:
-      raise errors.ParseError(
-          f'Unsupported strings file type: 0x{strings_file_type:04x}')
-
-    strings_file_identifier = None
-    image_text_offset = 0
-
-    if strings_file_type == 0x0002:
-      strings_file_identifier = process_information_entry.main_uuid
-
-    if strings_file_type in (0x0004, 0x000c):
-      strings_file_identifier = process_information_entry.dsc_uuid
-
-    if strings_file_type == 0x0008:
-      load_address_upper = tracepoint_data_object.load_address_upper or 0
-      load_address_lower = tracepoint_data_object.load_address_lower
-
-      for uuid_entry in process_information_entry.uuid_entries:
-        if (load_address_upper != uuid_entry.load_address_upper or
-            load_address_lower < uuid_entry.load_address_lower):
-          continue
-
-        if load_address_lower <= (
-            uuid_entry.load_address_lower + uuid_entry.size):
-          if self._catalog:
-            strings_file_identifier = self._catalog.uuids[uuid_entry.uuid_index]
-
-          image_text_offset = uuid_entry.load_address_lower | (
-              uuid_entry.load_address_upper << 32)
-          break
-
-      if not strings_file_identifier:
-        # ~~> no uuid found for absolute pc
-        return None
-
-    elif strings_file_type == 0x000a:
-      strings_file_identifier = tracepoint_data_object.uuidtext_file_identifier
-
-    if not strings_file_identifier:
-      raise errors.ParseError('Missing strings file identifier.')
-
-    uuid_string = strings_file_identifier.hex.upper()
-
-    lookup_key = f'{uuid_string:s}:0x{string_reference:x}'
-    image_values = self._cached_image_values.get(lookup_key, None)
-    if not image_values:
-      large_offset_data = getattr(
-          tracepoint_data_object, 'large_offset_data', None) or 0
-
-      if strings_file_type in self._UUIDTEXT_STRINGS_FILE_TYPES:
-        image_values = ImageValues(
-            identifier=strings_file_identifier, text_offset=image_text_offset)
-
-        uuidtext_file = self._GetUUIDTextFile(uuid_string)
-        if uuidtext_file:
-          image_values.path = uuidtext_file.GetImagePath()
-          if is_dynamic:
-            image_values.string = '%s'
-          else:
-            image_values.string = uuidtext_file.GetString(string_reference)
-            if image_values.string is None:
-              # ~~> Invalid bounds INTEGER for UUID
-              image_values.text_offset = large_offset_data << 31
-
-      else:
-        dsc_file = self._GetDSCFile(uuid_string)
-        if dsc_file:
-          image_values = dsc_file.GetImageValues(string_reference, is_dynamic)
-
-        if not image_values:
-          image_values = ImageValues(
-              identifier=strings_file_identifier, text_offset=image_text_offset)
-
-        large_shared_cache_data = getattr(
-            tracepoint_data_object, 'large_shared_cache_data', None)
-
-        if large_offset_data and large_shared_cache_data:
-          calculated_large_offset_data = large_shared_cache_data >> 1
-          if large_offset_data != calculated_large_offset_data:
-            if self._debug:
-              # "<Invalid shared cache code pointer offset>"
-              self._DebugPrintText((
-                  f'Large offset data mismatch stored: ('
-                  f'0x{large_offset_data:04x}, calculated: '
-                  f'0x{calculated_large_offset_data:04x})\n'))
-
-            image_values.identifier = strings_file_identifier
-            image_values.text_offset = 0
-            image_values.path = ''
-
-      if len(self._cached_image_values) >= self._MAXIMUM_CACHED_IMAGE_VALUES:
-        self._cached_image_values.popitem(last=True)
-
-      self._cached_image_values[lookup_key] = image_values
-
-    self._cached_image_values.move_to_end(lookup_key, last=False)
-
-    if self._debug:
-      self._DebugPrintValue('Strings file identifier', strings_file_identifier)
-      self._DebugPrintValue('Image identifier', image_values.identifier or '')
-
-      value_string, _ = self._FormatIntegerAsHexadecimal8(
-          image_values.text_offset or 0)
-      self._DebugPrintValue('Image text offset', value_string)
-
-      self._DebugPrintValue('Image path', image_values.path or '')
-      self._DebugPrintValue('String', image_values.string or '')
-      self._DebugPrintText('\n')
-
-    return image_values
+    pass
 
   def _GetProcessImageValues(self, process_information_entry):
     """Retrieves the process image value.
@@ -3146,22 +2036,7 @@ class TraceV3File(data_format.BinaryDataFile):
       tuple[uuid.UUID, str]: process image identifier and path or (None, None)
           if not available.
     """
-    image_identifier = None
-    image_path = None
-
-    if process_information_entry and process_information_entry.main_uuid:
-      uuid_string = process_information_entry.main_uuid.hex.upper()
-      uuidtext_file = self._GetUUIDTextFile(uuid_string)
-      if uuidtext_file:
-        image_identifier = process_information_entry.main_uuid
-        image_path = uuidtext_file.GetImagePath()
-
-    if self._debug and image_path:
-      self._DebugPrintValue('Process image identifier', image_identifier)
-      self._DebugPrintValue('Process image path', image_path)
-      self._DebugPrintText('\n')
-
-    return image_identifier, image_path
+    pass
 
   def _GetSubSystemStrings(
       self, process_information_entry, sub_system_identifier):
@@ -3175,26 +2050,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       tuple[str, str]: category and sub system or (None, None) if not available.
     """
-    category = None
-    sub_system = None
-
-    # TODO: build a look up table of entries per identifier.
-    if process_information_entry and sub_system_identifier is not None:
-      for sub_system_entry in process_information_entry.sub_system_entries:
-        if sub_system_entry.identifier == sub_system_identifier:
-          category = self._catalog_strings_map.get(
-              sub_system_entry.category_offset, None)
-          sub_system = self._catalog_strings_map.get(
-               sub_system_entry.sub_system_offset, None)
-
-    if self._debug and sub_system_identifier is not None:
-      self._DebugPrintDecimalValue(
-          'Sub system identifier', sub_system_identifier)
-      self._DebugPrintValue('Category', category)
-      self._DebugPrintValue('Sub system', sub_system)
-      self._DebugPrintText('\n')
-
-    return category, sub_system
+    pass
 
   def _GetTimestamp(self, continuous_time, description='Continuous time'):
     """Determine the timestamp from a continuous time.
@@ -3207,31 +2063,7 @@ class TraceV3File(data_format.BinaryDataFile):
       int: timestamp containing the number of nanoseconds since January 1, 1970
           00:00:00.000000000.
     """
-    timesync_record = self._GetTimesyncRecord(continuous_time)
-    if timesync_record:
-      continuous_time -= timesync_record.kernel_time
-      timestamp = timesync_record.timestamp + int(
-          continuous_time * self._timesync_timebase)
-
-    elif self._timesync_boot_record:
-      timestamp = self._timesync_boot_record.timestamp + int(
-          continuous_time * self._timesync_timebase)
-
-    else:
-      timestamp = self._header_timestamp + int(
-          continuous_time * self._header_timebase)
-
-    if self._debug:
-      self._DebugPrintDecimalValue(description, continuous_time)
-
-      self._DebugPrintDecimalValue('Timestamp', timestamp)
-
-      date_time_string = self._FormatIntegerAsPosixTimeInNanoseconds(timestamp)
-      self._DebugPrintValue('Date time', date_time_string)
-
-      self._DebugPrintText('\n')
-
-    return timestamp
+    pass
 
   def _GetTraceIdentifier(self, firehose_tracepoint):
     """Determines a trace identifier.
@@ -3242,16 +2074,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       int: trace identifier.
     """
-    trace_identifier = firehose_tracepoint.format_string_reference << 32
-    trace_identifier |= firehose_tracepoint.flags << 16
-    trace_identifier |= firehose_tracepoint.log_type << 8
-    trace_identifier |= firehose_tracepoint.record_type
-
-    if self._debug:
-      self._DebugPrintDecimalValue('Trace identifier', trace_identifier)
-      self._DebugPrintText('\n')
-
-    return trace_identifier
+    pass
 
   def _GetTimesyncRecord(self, continuous_time):
     """Retrieves a timesync record corresponding to the continuous time.
@@ -3262,11 +2085,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       timesync_sync_record: timesync sync record or None if not available.
     """
-    for record in self._sorted_timesync_sync_records:
-      if continuous_time >= record.kernel_time:
-        return record
-
-    return None
+    pass
 
   def _GetUUIDTextFile(self, uuid_string):
     """Retrieves a specific uuidtext file.
@@ -3277,19 +2096,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       UUIDTextFile: an uuidtext file or None if not available.
     """
-    uuidtext_file = self._cached_uuidtext_files.get(uuid_string, None)
-    if not uuidtext_file:
-      uuidtext_file = self._OpenUUIDTextFile(uuid_string)
-      if len(self._cached_uuidtext_files) >= self._MAXIMUM_CACHED_FILES:
-        _, cached_uuidtext_file = self._cached_uuidtext_files.popitem(last=True)
-        if cached_uuidtext_file:
-          cached_uuidtext_file.Close()
-
-      self._cached_uuidtext_files[uuid_string] = uuidtext_file
-
-    self._cached_uuidtext_files.move_to_end(uuid_string, last=False)
-
-    return uuidtext_file
+    pass
 
   def _OpenDSCFile(self, uuid_string):
     """Opens a specific shared-cache strings (DSC) file.
@@ -3300,18 +2107,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       DSCFile: a shared-cache strings (DSC) file or None if not available.
     """
-    if not self._uuidtext_path:
-      return None
-
-    dsc_file_path = self._file_system_helper.JoinPath([
-        self._uuidtext_path, 'dsc', uuid_string])
-    if not self._file_system_helper.CheckFileExistsByPath(dsc_file_path):
-      return None
-
-    dsc_file = DSCFile(file_system_helper=self._file_system_helper)
-    dsc_file.Open(dsc_file_path)
-
-    return dsc_file
+    pass
 
   def _OpenTimesyncDatabaseFile(self, filename):
     """Opens a specific timesync database file.
@@ -3322,20 +2118,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       TimesyncDatabaseFile: a timesync database file or None if not available.
     """
-    if not self._timesync_path:
-      return None
-
-    timesync_file_path = self._file_system_helper.JoinPath([
-        self._timesync_path, filename])
-    result = self._file_system_helper.CheckFileExistsByPath(timesync_file_path)
-    if not result:
-      return None
-
-    timesync_file = TimesyncDatabaseFile(
-        file_system_helper=self._file_system_helper)
-    timesync_file.Open(timesync_file_path)
-
-    return timesync_file
+    pass
 
   def _OpenUUIDTextFile(self, uuid_string):
     """Opens a specific uuidtext file.
@@ -3346,19 +2129,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Returns:
       UUIDTextFile: an uuidtext file or None if not available.
     """
-    if not self._uuidtext_path:
-      return None
-
-    uuidtext_file_path = self._file_system_helper.JoinPath([
-        self._uuidtext_path, uuid_string[0:2], uuid_string[2:]])
-    result = self._file_system_helper.CheckFileExistsByPath(uuidtext_file_path)
-    if not result:
-      return None
-
-    uuidtext_file = UUIDTextFile(file_system_helper=self._file_system_helper)
-    uuidtext_file.Open(uuidtext_file_path)
-
-    return uuidtext_file
+    pass
 
   def _RaiseParserWarning(self, message):
     """Raises a non-fatal parser warning.
@@ -3369,11 +2140,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if warning are treated as errors.
     """
-    if self._error_on_warning:
-      raise errors.ParseError(message)
-
-    # TODO: write warning to output writer.
-    print(f'[WARNING] {message:s}')
+    pass
 
   def _ReadCatalog(self, file_object, file_offset, chunk_data_size):
     """Reads a catalog.
@@ -3390,59 +2157,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the chunk header cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('tracev3_catalog')
-
-    catalog, bytes_read = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'Catalog')
-
-    file_offset += bytes_read
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('tracev3_catalog', None)
-      self._DebugPrintStructureObject(catalog, debug_info)
-      self._GetTimestamp(
-          catalog.earliest_firehose_timestamp,
-          description='Earliest firehose timestamp')
-
-    data_type_map = self._GetDataTypeMap(
-        'tracev3_catalog_process_information_entry')
-
-    catalog.process_information_entries = []
-    for _ in range(catalog.number_of_process_information_entries):
-      process_information_entry, bytes_read = self._ReadStructureFromFileObject(
-          file_object, file_offset, data_type_map, 'Process information entry')
-
-      file_offset += bytes_read
-
-      if self._debug:
-        debug_info = self._DEBUG_INFORMATION.get(
-           'tracev3_catalog_process_information_entry', None)
-        self._DebugPrintStructureObject(process_information_entry, debug_info)
-
-      catalog.process_information_entries.append(process_information_entry)
-
-    data_type_map = self._GetDataTypeMap('tracev3_catalog_sub_chunk')
-
-    if self._debug:
-      file_object.seek(file_offset, os.SEEK_SET)
-      sub_chunks_data = file_object.read(chunk_data_size - bytes_read)
-      self._DebugPrintData('Catalog sub chunks data', sub_chunks_data)
-
-    for _ in range(catalog.number_of_sub_chunks):
-      catalog_sub_chunk, bytes_read = self._ReadStructureFromFileObject(
-          file_object, file_offset, data_type_map, 'Catalog sub chunk')
-
-      file_offset += bytes_read
-
-      if self._debug:
-        debug_info = self._DEBUG_INFORMATION.get(
-            'tracev3_catalog_sub_chunk', None)
-        self._DebugPrintStructureObject(catalog_sub_chunk, debug_info)
-        self._GetTimestamp(
-            catalog_sub_chunk.start_time, description='Start time')
-        self._GetTimestamp(catalog_sub_chunk.end_time, description='End time')
-
-    return catalog
+    pass
 
   def _ReadChunkHeader(self, file_object, file_offset):
     """Reads a chunk header.
@@ -3458,16 +2173,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the chunk header cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('tracev3_chunk_header')
-
-    chunk_header, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'chunk header')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('tracev3_chunk_header', None)
-      self._DebugPrintStructureObject(chunk_header, debug_info)
-
-    return chunk_header
+    pass
 
   def _ReadChunkSet(
         self, file_object, file_offset, chunk_header, oversize_chunks):
@@ -3487,96 +2193,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the chunk header cannot be read.
     """
-    chunk_data = file_object.read(chunk_header.chunk_data_size)
-
-    data_type_map = self._GetDataTypeMap('tracev3_lz4_block_header')
-
-    lz4_block_header, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'LZ4 block header')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('tracev3_lz4_block_header', None)
-      self._DebugPrintStructureObject(lz4_block_header, debug_info)
-
-    # TODO: add support for multi block compressed data.
-    if lz4_block_header.signature == b'bv41':
-      end_of_data_offset = 12 + lz4_block_header.compressed_data_size
-      uncompressed_data = lz4.block.decompress(
-          chunk_data[12:end_of_data_offset],
-          uncompressed_size=lz4_block_header.uncompressed_data_size)
-
-    elif lz4_block_header.signature == b'bv4-':
-      end_of_data_offset = 8 + lz4_block_header.uncompressed_data_size
-      uncompressed_data = chunk_data[8:end_of_data_offset]
-
-    else:
-      raise errors.ParseError('Unsupported start of LZ4 block marker')
-
-    end_of_lz4_block_marker = chunk_data[
-        end_of_data_offset:end_of_data_offset + 4]
-
-    if end_of_lz4_block_marker != b'bv4$':
-      raise errors.ParseError('Unsupported end of LZ4 block marker')
-
-    data_type_map = self._GetDataTypeMap('tracev3_chunk_header')
-
-    data_offset = 0
-    while data_offset < lz4_block_header.uncompressed_data_size:
-      if self._debug:
-        self._DebugPrintText(f'Chunk: {self._chunk_index:d}\n')
-        self._chunk_index += 1
-
-      if self._debug:
-        self._DebugPrintData('Chunk header data', uncompressed_data[
-            data_offset:data_offset + 16])
-
-      chunkset_chunk_header = self._ReadStructureFromByteStream(
-          uncompressed_data[data_offset:], data_offset, data_type_map,
-          'chunk header')
-      data_offset += 16
-
-      if self._debug:
-        debug_info = self._DEBUG_INFORMATION.get('tracev3_chunk_header', None)
-        self._DebugPrintStructureObject(chunkset_chunk_header, debug_info)
-
-      data_end_offset = data_offset + chunkset_chunk_header.chunk_data_size
-      chunkset_chunk_data = uncompressed_data[data_offset:data_end_offset]
-
-      if chunkset_chunk_header.chunk_tag == self._CHUNK_TAG_FIREHOSE:
-        yield from self._ReadFirehoseChunkData(
-            chunkset_chunk_data, chunkset_chunk_header.chunk_data_size,
-            data_offset, oversize_chunks)
-
-      elif chunkset_chunk_header.chunk_tag == self._CHUNK_TAG_OVERSIZE:
-        oversize_chunk = self._ReadOversizeChunkData(
-            chunkset_chunk_data, chunkset_chunk_header.chunk_data_size,
-            data_offset)
-
-        lookup_key = (f'{oversize_chunk.proc_id_upper:d}@'
-                      f'{oversize_chunk.proc_id_lower:d}:'
-                      f'{oversize_chunk.data_reference:04x}')
-        oversize_chunks[lookup_key] = oversize_chunk
-
-      elif chunkset_chunk_header.chunk_tag == self._CHUNK_TAG_STATEDUMP:
-        yield from self._ReadStateDumpChunkData(
-            chunkset_chunk_data, chunkset_chunk_header.chunk_data_size,
-            data_offset)
-
-      elif chunkset_chunk_header.chunk_tag == self._CHUNK_TAG_SIMPLEDUMP:
-        yield from self._ReadSimpleDumpChunkData(
-            chunkset_chunk_data, chunkset_chunk_header.chunk_data_size,
-            data_offset)
-
-      elif self._debug:
-        self._DebugPrintData('Chunk data', chunkset_chunk_data)
-
-      data_offset = data_end_offset
-
-      _, alignment = divmod(data_offset, 8)
-      if alignment > 0:
-        alignment = 8 - alignment
-
-      data_offset += alignment
+    pass
 
   def _ReadBacktraceData(self, flags, backtrace_data, data_offset):
     """Reads firehose tracepoint backtrace data.
@@ -3593,37 +2210,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the backtrace data cannot be read.
     """
-    if flags & 0x1000 == 0:
-      return []
-
-    data_type_map = self._GetDataTypeMap(
-        'tracev3_firehose_tracepoint_backtrace_data')
-
-    backtrace_data = self._ReadStructureFromByteStream(
-        backtrace_data, data_offset, data_type_map, 'backtrace data')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get(
-          'tracev3_firehose_tracepoint_backtrace_data', None)
-      self._DebugPrintStructureObject(backtrace_data, debug_info)
-
-    backtrace_frames = []
-    for frame_index in range(backtrace_data.number_of_frames):
-      identifier_index = backtrace_data.indexes[frame_index]
-
-      backtrace_frame = BacktraceFrame()
-      backtrace_frame.image_offset = backtrace_data.offsets[frame_index]
-
-      if identifier_index == 0xff:
-        backtrace_frame.image_identifier = uuid.UUID(
-            '00000000-0000-0000-0000-000000000000')
-      else:
-        backtrace_frame.image_identifier = backtrace_data.identifiers[
-            identifier_index]
-
-      backtrace_frames.append(backtrace_frame)
-
-    return backtrace_frames
+    pass
 
   def _ReadDataItems(
       self, data_items, values_data, private_data, private_data_range_offset,
@@ -3644,69 +2231,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the data items cannot be read.
     """
-    values = []
-
-    value_index = 0
-    precision = None
-
-    for data_item in data_items:
-      value_data = None
-
-      if data_item.value_type in self._DATA_ITEM_NUMERIC_VALUE_TYPES:
-        value_data = data_item.data
-
-      elif data_item.value_type in self._DATA_ITEM_PRECISION_VALUE_TYPES:
-        value_data = data_item.data
-
-      elif data_item.value_type in self._DATA_ITEM_STRING_VALUE_TYPES:
-        value_data_offset = data_item.value_data_offset
-        value_data = values_data[
-            value_data_offset:value_data_offset + data_item.value_data_size]
-
-      elif data_item.value_type in self._DATA_ITEM_PRIVATE_STRING_VALUE_TYPES:
-        value_data_offset = (
-            private_data_range_offset + data_item.value_data_offset)
-        value_data = private_data[
-            value_data_offset:value_data_offset + data_item.value_data_size]
-
-      elif data_item.value_type in self._DATA_ITEM_BINARY_DATA_VALUE_TYPES:
-        value_data_offset = data_item.value_data_offset
-        value_data = values_data[
-            value_data_offset:value_data_offset + data_item.value_data_size]
-
-      if self._debug:
-        data_item.value_data = value_data
-
-        debug_info = self._DEBUG_INFORMATION.get('tracev3_data_item', None)
-        self._DebugPrintStructureObject(data_item, debug_info)
-
-        if data_item.value_type not in (
-            0x00, 0x01, 0x02, 0x10, 0x12, 0x20, 0x21, 0x22, 0x25, 0x30, 0x31,
-            0x32, 0x35, 0x40, 0x41, 0x42, 0x45, 0x72, 0xf2):
-          raise errors.ParseError((
-              f'Unsupported data item value type: '
-              f'0x{data_item.value_type:02x}.'))
-
-      if data_item.value_type in self._DATA_ITEM_PRECISION_VALUE_TYPES:
-        precision = int.from_bytes(value_data, 'little', signed=False)
-        continue
-
-      value = None
-      if data_item.value_type in self._DATA_ITEM_PRIVATE_VALUE_TYPES:
-        if not value_data:
-          value = '<private>'
-
-      if not value:
-        value = self._DecodeValue(
-            string_formatter, value_index, value_data, precision=precision)
-
-      precision = None
-
-      values.append(value)
-
-      value_index += 1
-
-    return values
+    pass
 
   def _ReadFirehoseChunkData(
       self, chunk_data, chunk_data_size, data_offset, oversize_chunks):
@@ -3726,310 +2251,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the firehose chunk cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('tracev3_firehose_header')
-
-    firehose_header = self._ReadStructureFromByteStream(
-        chunk_data, data_offset, data_type_map, 'firehose header')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('tracev3_firehose_header', None)
-      self._DebugPrintStructureObject(firehose_header, debug_info)
-      self._GetTimestamp(
-          firehose_header.base_continuous_time,
-          description='Base continuous time')
-
-    proc_id = (f'{firehose_header.proc_id_upper:d}@'
-               f'{firehose_header.proc_id_lower:d}')
-
-    if not self._catalog:
-      process_information_entry = None
-    else:
-      process_information_entry = (
-          self._catalog_process_information_entries.get(proc_id, None))
-      if not process_information_entry:
-        raise errors.ParseError((
-            f'Unable to retrieve process information entry: {proc_id:s} from '
-            f'catalog'))
-
-    chunk_data_offset = 32
-    while chunk_data_offset < firehose_header.public_data_size:
-      if self._debug:
-        self._DebugPrintText(f'Tracepoint: {chunk_data_offset:d}\n')
-
-      firehose_tracepoint, bytes_read = self._ReadFirehoseTracepointData(
-          chunk_data[chunk_data_offset:], data_offset + chunk_data_offset)
-
-      record_type = firehose_tracepoint.record_type
-      if record_type not in (
-          self._RECORD_TYPE_UNUSED, self._RECORD_TYPE_ACTIVITY,
-          self._RECORD_TYPE_TRACE, self._RECORD_TYPE_LOG,
-          self._RECORD_TYPE_SIGNPOST, self._RECORD_TYPE_LOSS):
-        raise errors.ParseError(
-            f'Unsupported record type: 0x{record_type:02x}.')
-
-      if record_type == self._RECORD_TYPE_UNUSED:
-        chunk_data_offset += bytes_read
-        continue
-
-      chunk_data_offset += 24
-
-      tracepoint_data_offset = data_offset + chunk_data_offset
-      tracepoint_data_object = None
-      bytes_read = 0
-
-      if record_type == self._RECORD_TYPE_ACTIVITY:
-        if firehose_tracepoint.log_type not in (0x01, 0x03):
-          raise errors.ParseError(
-              f'Unsupported log type: 0x{firehose_tracepoint.log_type:02x}.')
-
-        tracepoint_data_object, bytes_read = (
-            self._ReadFirehoseTracepointActivityData(
-                firehose_tracepoint.log_type, firehose_tracepoint.flags,
-                firehose_tracepoint.data, tracepoint_data_offset))
-
-      elif record_type == self._RECORD_TYPE_TRACE:
-        if firehose_tracepoint.log_type not in (0x00, ):
-          raise errors.ParseError(
-              f'Unsupported log type: 0x{firehose_tracepoint.log_type:02x}.')
-
-        tracepoint_data_object, bytes_read = (
-            self._ReadFirehoseTracepointTraceData(
-                firehose_tracepoint.flags, firehose_tracepoint.data,
-                tracepoint_data_offset))
-
-      elif record_type == self._RECORD_TYPE_LOG:
-        if firehose_tracepoint.log_type not in (0x00, 0x01, 0x02, 0x10, 0x11):
-          raise errors.ParseError(
-              f'Unsupported log type: 0x{firehose_tracepoint.log_type:02x}.')
-
-        tracepoint_data_object, bytes_read = (
-            self._ReadFirehoseTracepointLogData(
-                firehose_tracepoint.flags, firehose_tracepoint.data,
-                tracepoint_data_offset))
-
-      elif record_type == self._RECORD_TYPE_SIGNPOST:
-        if firehose_tracepoint.log_type not in (
-            0x40, 0x41, 0x42, 0x80, 0x81, 0x82, 0xc0, 0xc1, 0xc2):
-          raise errors.ParseError(
-              f'Unsupported log type: 0x{firehose_tracepoint.log_type:02x}.')
-
-        tracepoint_data_object, bytes_read = (
-            self._ReadFirehoseTracepointSignpostData(
-                firehose_tracepoint.flags, firehose_tracepoint.data,
-                tracepoint_data_offset))
-
-      elif record_type == self._RECORD_TYPE_LOSS:
-        if firehose_tracepoint.log_type not in (0x00, ):
-          raise errors.ParseError(
-              f'Unsupported log type: 0x{firehose_tracepoint.log_type:02x}.')
-
-        tracepoint_data_object, bytes_read = (
-            self._ReadFirehoseTracepointLossData(
-                firehose_tracepoint.flags, firehose_tracepoint.data,
-                tracepoint_data_offset))
-
-      continuous_time = firehose_tracepoint.continuous_time_lower | (
-          firehose_tracepoint.continuous_time_upper << 32)
-      continuous_time += firehose_header.base_continuous_time
-
-      process_image_identifier, process_image_path = (
-          self._GetProcessImageValues(process_information_entry))
-
-      log_entry = LogEntry()
-      log_entry.boot_identifier = self._boot_identifier
-      log_entry.mach_timestamp = continuous_time
-      log_entry.process_image_identifier = process_image_identifier
-      log_entry.thread_identifier = firehose_tracepoint.thread_identifier
-      log_entry.timestamp = self._GetTimestamp(continuous_time)
-      log_entry.trace_identifier = self._GetTraceIdentifier(firehose_tracepoint)
-
-      if record_type == self._RECORD_TYPE_ACTIVITY:
-        log_entry.event_type = self._ACTIVITY_EVENT_TYPE_DESCRIPTIONS.get(
-            firehose_tracepoint.log_type, None)
-      else:
-        log_entry.event_type = self._EVENT_TYPE_DESCRIPTIONS.get(
-            firehose_tracepoint.record_type, None)
-
-      if record_type == self._RECORD_TYPE_LOSS:
-        loss_count = tracepoint_data_object.number_of_messages or 0
-        loss_start_time = tracepoint_data_object.start_time or 0
-        loss_end_time = tracepoint_data_object.end_time or 0
-
-        log_entry.event_message = (
-            f'lost >={loss_count:d} unreliable messages from '
-            f'{loss_start_time:d}-{loss_end_time:d} (Mach continuous exact '
-            f'start-approx. end)')
-        log_entry.loss_count = loss_count
-        log_entry.loss_end_mach_timestamp = loss_end_time
-        log_entry.loss_end_timestamp = self._GetTimestamp(loss_end_time)
-        log_entry.loss_start_mach_timestamp = loss_start_time
-        log_entry.loss_start_timestamp = self._GetTimestamp(loss_start_time)
-
-        # TODO: add support for lossCountSaturated
-
-      else:
-        values_data_offset = bytes_read
-        values_data = firehose_tracepoint.data[values_data_offset:]
-
-        string_reference, is_dynamic = self._CalculateFormatStringReference(
-            tracepoint_data_object, firehose_tracepoint.format_string_reference)
-
-        image_values = self._GetImageValues(
-            process_information_entry, firehose_tracepoint,
-            tracepoint_data_object, string_reference, is_dynamic)
-
-        if image_values:
-          string_formatter = image_values.GetStringFormatter()
-        else:
-          string_formatter = None
-
-        backtrace_frames = []
-        values = []
-
-        if record_type == self._RECORD_TYPE_TRACE:
-          values = self._ReadFirehoseTracepointTraceValuesData(
-              tracepoint_data_object, values_data, string_formatter)
-
-        else:
-          private_data_virtual_offset = (
-              firehose_header.private_data_virtual_offset & 0x0fff)
-          if not private_data_virtual_offset:
-            private_data = b''
-          else:
-            private_data_size = 4096 - private_data_virtual_offset
-            private_data = chunk_data[-private_data_size:]
-
-          data_items, values_data, private_data = (
-              self._GetDataItemsAndValuesData(
-                  proc_id, tracepoint_data_object, values_data, private_data,
-                  oversize_chunks))
-
-          if self._debug and private_data:
-            self._DebugPrintData('Private data', private_data)
-
-          backtrace_frames = self._ReadBacktraceData(
-              firehose_tracepoint.flags, values_data,
-              tracepoint_data_offset + values_data_offset)
-
-          if data_items:
-            private_data_range = getattr(
-                tracepoint_data_object, 'private_data_range', None)
-            if private_data_range is None:
-              private_data_offset = 0
-            else:
-              # TODO: error if private_data_virtual_offset >
-              # private_data_range.offset
-              private_data_offset = (
-                  private_data_range.offset - private_data_virtual_offset)
-
-            # TODO: calculate item data offset for debugging purposes.
-            values = self._ReadDataItems(
-                data_items, values_data, private_data, private_data_offset,
-                string_formatter)
-
-        sub_system_identifier = getattr(
-            tracepoint_data_object, 'sub_system_identifier', None)
-        category, sub_system = self._GetSubSystemStrings(
-            process_information_entry, sub_system_identifier)
-
-        text_offset = getattr(image_values, 'text_offset', None) or 0
-        program_counter = self._CalculateProgramCounter(
-            tracepoint_data_object, text_offset)
-
-        if not backtrace_frames and image_values:
-          backtrace_frame = BacktraceFrame()
-          backtrace_frame.image_identifier = image_values.identifier
-          backtrace_frame.image_offset = program_counter or 0
-
-          backtrace_frames.append(backtrace_frame)
-
-        log_entry.backtrace_frames = backtrace_frames
-        log_entry.category = category
-        log_entry.format_string = getattr(image_values, 'string', None)
-        log_entry.process_identifier = getattr(
-            process_information_entry, 'process_identifier', None) or 0
-        log_entry.process_image_path = process_image_path
-        log_entry.sender_image_identifier = getattr(
-            image_values, 'identifier', None)
-        log_entry.sender_image_path = getattr(image_values, 'path', None)
-        log_entry.sender_program_counter = program_counter or 0
-        log_entry.sub_system = sub_system
-        log_entry.time_zone_name = None
-        log_entry.ttl = getattr(tracepoint_data_object, 'ttl', None) or 0
-
-        if firehose_tracepoint.record_type != self._RECORD_TYPE_SIGNPOST:
-          log_entry.message_type = self._LOG_TYPE_DESCRIPTIONS.get(
-              firehose_tracepoint.log_type, None)
-
-        if firehose_tracepoint.record_type == self._RECORD_TYPE_ACTIVITY:
-          new_activity_identifier = getattr(
-              tracepoint_data_object, 'new_activity_identifier', None) or 0
-          log_entry.activity_identifier = (
-              new_activity_identifier & self.ACTIVITY_IDENTIFIER_BITMASK)
-
-          if firehose_tracepoint.log_type == 0x01:
-            current_activity_identifier = getattr(
-                tracepoint_data_object, 'current_activity_identifier',
-                None) or 0
-            # Note that the creator activity identifier is not masked in
-            # the output.
-            log_entry.creator_activity_identifier = current_activity_identifier
-
-          other_activity_identifier = getattr(
-              tracepoint_data_object, 'other_activity_identifier', None) or 0
-          log_entry.parent_activity_identifier = (
-              other_activity_identifier & self.ACTIVITY_IDENTIFIER_BITMASK)
-
-        else:
-          current_activity_identifier = getattr(
-              tracepoint_data_object, 'current_activity_identifier', None) or 0
-          log_entry.activity_identifier = (
-              current_activity_identifier & self.ACTIVITY_IDENTIFIER_BITMASK)
-
-        if firehose_tracepoint.record_type == self._RECORD_TYPE_SIGNPOST:
-          name_string_reference, is_dynamic = (
-              self._CalculateNameStringReference(tracepoint_data_object))
-
-          if not name_string_reference:
-            name_string = None
-          else:
-            name_image_values = self._GetImageValues(
-                process_information_entry, firehose_tracepoint,
-                tracepoint_data_object, name_string_reference, is_dynamic)
-            name_string = name_image_values.string
-
-          log_entry.signpost_identifier = getattr(
-              tracepoint_data_object, 'signpost_identifier', None)
-          log_entry.signpost_name = name_string
-          log_entry.signpost_scope = self._SIGNPOST_SCOPE_DESCRIPTIONS.get(
-              firehose_tracepoint.log_type >> 4, None)
-          log_entry.signpost_type = self._SIGNPOST_TYPE_DESCRIPTIONS.get(
-              firehose_tracepoint.log_type & 0x0f, None)
-
-        if string_formatter:
-          log_entry.event_message = string_formatter.FormatString(values)
-        else:
-          log_entry.event_message = (
-              '<compose failure [missing precomposed log]>')
-
-      yield log_entry
-
-      chunk_data_offset += firehose_tracepoint.data_size
-
-      _, alignment = divmod(chunk_data_offset, 8)
-      if alignment > 0:
-        alignment = 8 - alignment
-
-      chunk_data_offset += alignment
-
-    private_data_size = len(private_data)
-    if private_data_size:
-      chunk_data_size -= private_data_size
-
-    if self._debug and chunk_data_offset < chunk_data_size:
-      self._DebugPrintData(
-          'Trailing firehose chunk data',
-          chunk_data[chunk_data_offset:chunk_data_size])
+    pass
 
   def _ReadFirehoseTracepointData(self, tracepoint_data, data_offset):
     """Reads firehose tracepoint data.
@@ -4046,20 +2268,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the firehose tracepoint cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('tracev3_firehose_tracepoint')
-
-    context = dtfabric_data_maps.DataTypeMapContext()
-
-    firehose_tracepoint = self._ReadStructureFromByteStream(
-        tracepoint_data, data_offset, data_type_map, 'firehose tracepoint',
-        context=context)
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get(
-          'tracev3_firehose_tracepoint', None)
-      self._DebugPrintStructureObject(firehose_tracepoint, debug_info)
-
-    return firehose_tracepoint, context.byte_size
+    pass
 
   def _ReadFirehoseTracepointActivityData(
       self, log_type, flags, tracepoint_data, data_offset):
@@ -4079,28 +2288,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the activity data cannot be read.
     """
-    supported_flags = 0x0001 | 0x000e | 0x0010 | 0x0020 | 0x0100 | 0x0200
-
-    if flags & ~supported_flags != 0:
-      raise errors.ParseError(f'Unsupported flags: 0x{flags:04x}.')
-
-    data_type_map = self._GetDataTypeMap('tracev3_firehose_tracepoint_activity')
-
-    context = dtfabric_data_maps.DataTypeMapContext(values={
-        'tracev3_firehose_tracepoint_flags': flags,
-        'tracev3_firehose_tracepoint_log_type': log_type,
-        'tracev3_firehose_tracepoint_strings_file_type': flags & 0x000e})
-
-    activity = self._ReadStructureFromByteStream(
-        tracepoint_data, data_offset, data_type_map, 'activity',
-        context=context)
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get(
-          'tracev3_firehose_tracepoint_activity', None)
-      self._DebugPrintStructureObject(activity, debug_info)
-
-    return activity, context.byte_size
+    pass
 
   def _ReadFirehoseTracepointLogData(self, flags, tracepoint_data, data_offset):
     """Reads firehose tracepoint log data.
@@ -4118,27 +2306,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the log data cannot be read.
     """
-    supported_flags = (
-        0x0001 | 0x000e | 0x0020 | 0x0100 | 0x0200 | 0x0400 | 0x0800 | 0x1000)
-
-    if flags & ~supported_flags != 0:
-      raise errors.ParseError(f'Unsupported flags: 0x{flags:04x}.')
-
-    data_type_map = self._GetDataTypeMap('tracev3_firehose_tracepoint_log')
-
-    context = dtfabric_data_maps.DataTypeMapContext(values={
-        'tracev3_firehose_tracepoint_flags': flags,
-        'tracev3_firehose_tracepoint_strings_file_type': flags & 0x000e})
-
-    log = self._ReadStructureFromByteStream(
-        tracepoint_data, data_offset, data_type_map, 'log', context=context)
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get(
-          'tracev3_firehose_tracepoint_log', None)
-      self._DebugPrintStructureObject(log, debug_info)
-
-    return log, context.byte_size
+    pass
 
   def _ReadFirehoseTracepointLossData(
       self, flags, tracepoint_data, data_offset):
@@ -4157,26 +2325,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the loss data cannot be read.
     """
-    supported_flags = 0x0000
-
-    if flags & ~supported_flags != 0:
-      raise errors.ParseError(f'Unsupported flags: 0x{flags:04x}.')
-
-    data_type_map = self._GetDataTypeMap('tracev3_firehose_tracepoint_loss')
-
-    context = dtfabric_data_maps.DataTypeMapContext(values={
-        'tracev3_firehose_tracepoint_flags': flags,
-        'tracev3_firehose_tracepoint_strings_file_type': flags & 0x000e})
-
-    loss = self._ReadStructureFromByteStream(
-        tracepoint_data, data_offset, data_type_map, 'loss', context=context)
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get(
-          'tracev3_firehose_tracepoint_loss', None)
-      self._DebugPrintStructureObject(loss, debug_info)
-
-    return loss, context.byte_size
+    pass
 
   def _ReadFirehoseTracepointSignpostData(
       self, flags, tracepoint_data, data_offset):
@@ -4195,28 +2344,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the signpost data cannot be read.
     """
-    supported_flags = (
-        0x0001 | 0x000e | 0x0020 | 0x0100 | 0x0200 | 0x0400 | 0x0800 | 0x8000)
-
-    if flags & ~supported_flags != 0:
-      raise errors.ParseError(f'Unsupported flags: 0x{flags:04x}.')
-
-    data_type_map = self._GetDataTypeMap('tracev3_firehose_tracepoint_signpost')
-
-    context = dtfabric_data_maps.DataTypeMapContext(values={
-        'tracev3_firehose_tracepoint_flags': flags,
-        'tracev3_firehose_tracepoint_strings_file_type': flags & 0x000e})
-
-    signpost = self._ReadStructureFromByteStream(
-        tracepoint_data, data_offset, data_type_map, 'signpost',
-        context=context)
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get(
-          'tracev3_firehose_tracepoint_signpost', None)
-      self._DebugPrintStructureObject(signpost, debug_info)
-
-    return signpost, context.byte_size
+    pass
 
   def _ReadFirehoseTracepointTraceData(
       self, flags, tracepoint_data, data_offset):
@@ -4235,28 +2363,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the trace data cannot be read.
     """
-    supported_flags = 0x0002
-
-    if flags & ~supported_flags != 0:
-      raise errors.ParseError(f'Unsupported flags: 0x{flags:04x}.')
-
-    data_type_map = self._GetDataTypeMap('tracev3_firehose_tracepoint_trace')
-
-    context = dtfabric_data_maps.DataTypeMapContext(values={
-        'tracev3_firehose_tracepoint_flags': flags,
-        'tracev3_firehose_tracepoint_strings_file_type': flags & 0x000e})
-
-    trace = self._ReadStructureFromByteStream(
-        tracepoint_data, data_offset, data_type_map, 'trace', context=context)
-
-    trace.number_of_values = tracepoint_data[-1]
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get(
-          'tracev3_firehose_tracepoint_trace', None)
-      self._DebugPrintStructureObject(trace, debug_info)
-
-    return trace, context.byte_size
+    pass
 
   def _ReadFirehoseTracepointTraceValuesData(
       self, trace, values_data, string_formatter):
@@ -4273,31 +2380,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the values cannot be read.
     """
-    if not trace.number_of_values:
-      return []
-
-    values = []
-
-    value_data_offset = 0
-    value_size_offset = -(1 + trace.number_of_values)
-
-    for value_index in range(trace.number_of_values):
-      value_data_size = values_data[value_size_offset]
-
-      if value_data_size not in (4, 8):
-        raise errors.ParseError(f'Unsupported value size: {value_data_size:d}')
-
-      value_data = values_data[
-          value_data_offset:value_data_offset + value_data_size]
-
-      value = self._DecodeValue(string_formatter, value_index, value_data)
-
-      values.append(value)
-
-      value_data_offset += value_data_size
-      value_size_offset += 1
-
-    return values
+    pass
 
   def _ReadHeaderChunk(self, file_object, file_offset):
     """Reads a header chunk.
@@ -4312,39 +2395,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the header chunk cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('tracev3_header_chunk')
-
-    header_chunk, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'header chunk')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('tracev3_header_chunk', None)
-      self._DebugPrintStructureObject(header_chunk, debug_info)
-
-      debug_info = self._DEBUG_INFORMATION.get(
-          'tracev3_header_continuous_time_sub_chunk', None)
-      self._DebugPrintStructureObject(header_chunk.continuous, debug_info)
-
-      debug_info = self._DEBUG_INFORMATION.get(
-          'tracev3_header_system_information_sub_chunk', None)
-      self._DebugPrintStructureObject(
-          header_chunk.system_information, debug_info)
-
-      debug_info = self._DEBUG_INFORMATION.get(
-          'tracev3_header_generation_sub_chunk', None)
-      self._DebugPrintStructureObject(header_chunk.generation, debug_info)
-
-      debug_info = self._DEBUG_INFORMATION.get(
-          'tracev3_header_time_zone_sub_chunk', None)
-      self._DebugPrintStructureObject(header_chunk.time_zone, debug_info)
-
-    if header_chunk.flags & 0x0001 == 0:
-      raise errors.ParseError(
-          f'Unsupported header chunk flags: 0x{header_chunk.flags:04x}.')
-
-    self._boot_identifier = header_chunk.generation.boot_identifier
-
-    return header_chunk
+    pass
 
   def _ReadOversizeChunkData(self, chunk_data, chunk_data_size, data_offset):
     """Reads Oversize chunk data.
@@ -4361,31 +2412,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the chunk cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('tracev3_oversize_chunk')
-
-    context = dtfabric_data_maps.DataTypeMapContext()
-
-    oversize_chunk = self._ReadStructureFromByteStream(
-        chunk_data, data_offset, data_type_map, 'Oversize chunk',
-        context=context)
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('tracev3_oversize_chunk', None)
-      self._DebugPrintStructureObject(oversize_chunk, debug_info)
-
-    data_offset = context.byte_size
-    data_size = data_offset + oversize_chunk.data_size
-    oversize_chunk.values_data = chunk_data[data_offset:data_size]
-
-    data_offset += oversize_chunk.data_size
-    data_size = data_offset + oversize_chunk.private_data_size
-    oversize_chunk.private_data = chunk_data[data_offset:data_size]
-
-    if self._debug and data_size < chunk_data_size:
-      self._DebugPrintData(
-          'Trailing Oversize chunk data', chunk_data[data_size:])
-
-    return oversize_chunk
+    pass
 
   def _ReadSimpleDumpChunkData(self, chunk_data, chunk_data_size, data_offset):
     """Reads SimpleDump chunk data.
@@ -4402,60 +2429,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the chunk cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('tracev3_simpledump_chunk')
-
-    context = dtfabric_data_maps.DataTypeMapContext()
-
-    simpledump_chunk = self._ReadStructureFromByteStream(
-        chunk_data, data_offset, data_type_map, 'SimpleDump chunk',
-        context=context)
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('tracev3_simpledump_chunk', None)
-      self._DebugPrintStructureObject(simpledump_chunk, debug_info)
-
-    if self._debug and context.byte_size < chunk_data_size:
-      self._DebugPrintData(
-          'Trailing SimpleDump chunk data', chunk_data[context.byte_size:])
-
-    proc_id = (f'{simpledump_chunk.proc_id_upper:d}@'
-               f'{simpledump_chunk.proc_id_lower:d}')
-    process_information_entry = (
-        self._catalog_process_information_entries.get(proc_id, None))
-    if not process_information_entry:
-      self._RaiseParserWarning((
-          f'Unable to retrieve process information entry: {proc_id:s} from '
-          f'catalog'))
-
-    backtrace_frame = BacktraceFrame()
-    backtrace_frame.image_identifier = simpledump_chunk.sender_image_identifier
-    backtrace_frame.image_offset = simpledump_chunk.load_address
-
-    process_image_identifier, process_image_path = (
-        self._GetProcessImageValues(process_information_entry))
-
-    log_entry = LogEntry()
-    log_entry.backtrace_frames = [backtrace_frame]
-    log_entry.boot_identifier = self._boot_identifier
-    log_entry.event_message = simpledump_chunk.message_string
-    log_entry.event_type = 'logEvent'
-    log_entry.mach_timestamp = simpledump_chunk.continuous_time
-    log_entry.message_type = self._LOG_TYPE_DESCRIPTIONS.get(
-        simpledump_chunk.log_type, None)
-    log_entry.process_identifier = getattr(
-        process_information_entry, 'process_identifier', None) or 0
-    log_entry.process_image_identifier = process_image_identifier
-    log_entry.process_image_path = process_image_path
-    log_entry.sub_system = simpledump_chunk.sub_system_string
-    log_entry.sender_image_identifier = simpledump_chunk.sender_image_identifier
-    # TODO: implement
-    log_entry.sender_image_path = None
-    log_entry.sender_program_counter = simpledump_chunk.load_address
-    log_entry.thread_identifier = simpledump_chunk.thread_identifier
-    log_entry.timestamp = self._GetTimestamp(simpledump_chunk.continuous_time)
-    log_entry.trace_identifier = 0
-
-    yield log_entry
+    pass
 
   def _ReadStateDumpChunkData(self, chunk_data, chunk_data_size, data_offset):
     """Reads StateDump chunk data.
@@ -4472,75 +2446,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the chunk cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('tracev3_statedump_chunk')
-
-    context = dtfabric_data_maps.DataTypeMapContext()
-
-    statedump_chunk = self._ReadStructureFromByteStream(
-        chunk_data, data_offset, data_type_map, 'StateDump chunk',
-        context=context)
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('tracev3_statedump_chunk', None)
-      self._DebugPrintStructureObject(statedump_chunk, debug_info)
-
-    if self._debug and context.byte_size < chunk_data_size:
-      self._DebugPrintData(
-          'Trailing StateDump chunk data', chunk_data[context.byte_size:])
-
-    proc_id = (f'{statedump_chunk.proc_id_upper:d}@'
-               f'{statedump_chunk.proc_id_lower:d}')
-    process_information_entry = (
-        self._catalog_process_information_entries.get(proc_id, None))
-    if not process_information_entry:
-      self._RaiseParserWarning((
-          f'Unable to retrieve process information entry: {proc_id:s} from '
-          f'catalog'))
-
-    event_message = ''
-    if statedump_chunk.state_data_type == 0x03:
-      library_data = statedump_chunk.library.split(b'\x00', maxsplit=1)[0]
-      library = library_data.decode('utf8')
-
-      decoder_type_data = statedump_chunk.decoder_type.split(
-          b'\x00', maxsplit=1)[0]
-      decoder_type = decoder_type_data.decode('utf8')
-
-      decoder_name = f'{library:s}:{decoder_type:s}'
-      decoder_class = self._FORMAT_STRING_DECODERS.get(decoder_name, None)
-      if not decoder_class:
-        value = f'<decode: unsupported decoder: {decoder_name:s}>'
-      else:
-        value = decoder_class.FormatValue(statedump_chunk.state_data)
-
-      event_message = f'{statedump_chunk.title:s}\n{value:s}'
-
-    activity_identifier = statedump_chunk.activity_identifier or 0
-
-    backtrace_frame = BacktraceFrame()
-    backtrace_frame.image_identifier = statedump_chunk.sender_image_identifier
-    backtrace_frame.image_offset = 0
-
-    process_image_identifier, process_image_path = (
-        self._GetProcessImageValues(process_information_entry))
-
-    log_entry = LogEntry()
-    log_entry.activity_identifier = (
-        activity_identifier & self.ACTIVITY_IDENTIFIER_BITMASK)
-    log_entry.backtrace_frames = [backtrace_frame]
-    log_entry.boot_identifier = self._boot_identifier
-    log_entry.event_message = event_message
-    log_entry.event_type = 'stateEvent'
-    log_entry.mach_timestamp = statedump_chunk.continuous_time
-    log_entry.process_identifier = getattr(
-        process_information_entry, 'process_identifier', None) or 0
-    log_entry.process_image_identifier = process_image_identifier
-    log_entry.process_image_path = process_image_path
-    log_entry.sender_image_identifier = statedump_chunk.sender_image_identifier
-    log_entry.timestamp = self._GetTimestamp(statedump_chunk.continuous_time)
-    log_entry.trace_identifier = 0
-
-    yield log_entry
+    pass
 
   def _ReadTimesyncRecords(self, boot_identifier):
     """Reads the timesync records corresponding to the boot identifier.
@@ -4548,44 +2454,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Args:
       boot_identifier (str): boot identifier (UUID).
     """
-    self._timesync_boot_record = None
-    self._timesync_sync_records = []
-
-    if not self._timesync_path:
-      return
-
-    for directory_entry in self._file_system_helper.ListDirectory(
-        self._timesync_path):
-      if self._timesync_boot_record:
-        break
-
-      lower_directory_entry = directory_entry.lower()
-      if not lower_directory_entry.endswith('.timesync'):
-        continue
-
-      timesync_file = self._OpenTimesyncDatabaseFile(directory_entry)
-
-      for record in timesync_file.ReadRecords():
-        record_boot_identifier = getattr(record, 'boot_identifier', None)
-
-        if self._timesync_boot_record:
-          if record_boot_identifier:
-            break
-
-          self._timesync_sync_records.append(record)
-
-        elif record_boot_identifier == boot_identifier:
-          self._timesync_boot_record = record
-
-    if self._timesync_boot_record:
-      self._timesync_timebase = (
-          self._timesync_boot_record.timebase_numerator /
-          self._timesync_boot_record.timebase_denominator)
-
-      # Sort the timesync records starting with the largest kernel time.
-      self._sorted_timesync_sync_records = sorted(
-          self._timesync_sync_records, key=lambda record: record.kernel_time,
-          reverse=True)
+    pass
 
   def Close(self):
     """Closes a tracev3 file.
@@ -4594,15 +2463,7 @@ class TraceV3File(data_format.BinaryDataFile):
       IOError: if the file is not opened.
       OSError: if the file is not opened.
     """
-    for dsc_file in self._cached_dsc_files.values():
-      if dsc_file:
-        dsc_file.Close()
-
-    for uuidtext_file in self._cached_uuidtext_files.values():
-      if uuidtext_file:
-        uuidtext_file.Close()
-
-    super(TraceV3File, self).Close()
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads a tracev3 file-like object.
@@ -4613,90 +2474,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    # The uuidtext files can be stored in multiple locations relative from
-    # the tracev3 file.
-    # * in ../ for *.logarchive/logdata.LiveData.tracev3
-    # * in ../../ for .logarchive/*/*.tracev3
-    # * in ../../uuidtext/ for /private/var/db/diagnostics/*/*.tracev3
-    path_segments = self._file_system_helper.SplitPath(self._path)
-
-    # Remove the filename from the path.
-    path_segments.pop(-1)
-
-    lower_last_path_segment = path_segments[-1].lower()
-    if not lower_last_path_segment.endswith('.logarchive'):
-      path_segments.pop(-1)
-      if path_segments:
-        lower_last_path_segment = path_segments[-1].lower()
-
-    if not lower_last_path_segment.endswith('.logarchive'):
-      path_segments.pop(-1)
-      if path_segments:
-        lower_last_path_segment = path_segments[-1].lower()
-
-    if lower_last_path_segment.endswith('.logarchive'):
-      path_segments.append('dsc')
-      dsc_path = self._file_system_helper.JoinPath(path_segments)
-      if self._file_system_helper.CheckFileExistsByPath(dsc_path):
-        path_segments.pop(-1)
-        self._uuidtext_path = self._file_system_helper.JoinPath(path_segments)
-
-    else:
-      path_segments.append('uuidtext')
-      uuidtext_path = self._file_system_helper.JoinPath(path_segments)
-      if self._file_system_helper.CheckFileExistsByPath(uuidtext_path):
-        self._uuidtext_path = uuidtext_path
-
-      path_segments.pop(-1)
-
-    # The timesync files can be stored in multiple locations relative from
-    # the tracev3 file.
-    # * in ../timesync/ for *.logarchive/logdata.LiveData.tracev3
-    # * in ../../timesync/ for .logarchive/*/*.tracev3
-    # * in ../timesync/ for /private/var/db/diagnostics/*/*.tracev3
-    path_segments.append('timesync')
-    timesync_path = self._file_system_helper.JoinPath(path_segments)
-    if not self._file_system_helper.CheckFileExistsByPath(timesync_path):
-      path_segments.insert(-1, 'diagnostics')
-
-      timesync_path = self._file_system_helper.JoinPath(path_segments)
-
-    if self._file_system_helper.CheckFileExistsByPath(timesync_path):
-      self._timesync_path = timesync_path
-
-    file_offset = 0
-    self._chunk_index = 1
-
-    if self._debug:
-      self._DebugPrintText(f'Chunk: {self._chunk_index:d}\n')
-      self._chunk_index += 1
-
-    chunk_header = self._ReadChunkHeader(file_object, file_offset)
-    file_offset += 16
-
-    header_chunk = self._ReadHeaderChunk(file_object, file_offset)
-    file_offset += chunk_header.chunk_data_size
-
-    _, alignment = divmod(file_offset, 8)
-    if alignment > 0:
-      alignment = 8 - alignment
-
-    file_offset += alignment
-
-    file_object.seek(file_offset, os.SEEK_SET)
-
-    self._header_timestamp = (
-        header_chunk.timestamp * self._NANOSECONDS_PER_SECOND)
-    self._header_timebase = (
-        header_chunk.timebase_numerator / header_chunk.timebase_denominator)
-
-    self._ReadTimesyncRecords(self._boot_identifier)
-
-    if self._debug:
-      self._GetTimestamp(header_chunk.start_time, description='Start time')
-      self._GetTimestamp(
-          header_chunk.continuous.continuous_time,
-          description='Continuous sub chunk time')
+    pass
 
   def ReadLogEntries(self):
     """Reads log traces.
@@ -4707,73 +2485,7 @@ class TraceV3File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    if self._timesync_boot_record:
-      boot_identifier_string = str(self._boot_identifier).upper()
-
-      log_entry = LogEntry()
-      log_entry.boot_identifier = self._boot_identifier
-      log_entry.event_message = f'=== system boot: {boot_identifier_string:s}'
-      log_entry.event_type = 'timesyncEvent'
-      log_entry.mach_timestamp = 0
-      log_entry.thread_identifier = 0
-      log_entry.timestamp = self._timesync_boot_record.timestamp
-      log_entry.trace_identifier = 0
-
-      yield log_entry
-
-    # TODO: generate timesyncEvent LogEntry
-    # "=== log class: persist begins"
-    # "=== log class: in-memory begins"
-    # are these determined based on the base continuous time of the first
-    # firehose chunk?
-
-    for record in self._timesync_sync_records:
-      boot_identifier_string = str(self._boot_identifier).upper()
-
-      log_entry = LogEntry()
-      log_entry.boot_identifier = self._boot_identifier
-      log_entry.event_message = '=== system wallclock time adjusted'
-      log_entry.event_type = 'timesyncEvent'
-      log_entry.mach_timestamp = record.kernel_time
-      log_entry.parent_activity_identifier = 0
-      log_entry.thread_identifier = 0
-      log_entry.timestamp = record.timestamp
-      log_entry.trace_identifier = 0
-
-      yield log_entry
-
-    file_offset = self._file_object.tell()
-
-    oversize_chunks = {}
-
-    while file_offset < self._file_size:
-      if self._debug:
-        self._DebugPrintText(f'Chunk: {self._chunk_index:d}\n')
-        self._chunk_index += 1
-
-      chunk_header = self._ReadChunkHeader(self._file_object, file_offset)
-      file_offset += 16
-
-      if chunk_header.chunk_tag == self._CHUNK_TAG_CATALOG:
-        self._catalog = self._ReadCatalog(
-            self._file_object, file_offset, chunk_header.chunk_data_size)
-        self._BuildCatalogProcessInformationEntries(self._catalog)
-
-      elif chunk_header.chunk_tag == self._CHUNK_TAG_CHUNK_SET:
-        yield from self._ReadChunkSet(
-            self._file_object, file_offset, chunk_header, oversize_chunks)
-
-      else:
-        raise errors.ParseError(
-            f'Unsupported chunk tag: 0x{chunk_header.chunk_tag:04x}.')
-
-      file_offset += chunk_header.chunk_data_size
-
-      _, alignment = divmod(file_offset, 8)
-      if alignment > 0:
-        alignment = 8 - alignment
-
-      file_offset += alignment
+    pass
 
 
 class UUIDTextFile(data_format.BinaryDataFile):
@@ -4812,12 +2524,7 @@ class UUIDTextFile(data_format.BinaryDataFile):
     Returns:
       str: formatted array of entry descriptors.
     """
-    value = '\n'.join([
-        (f'\t[{entry_index:03d}] offset: 0x{entry_descriptor.offset:08x}, '
-         f'data size: {entry_descriptor.data_size:d}')
-        for entry_index, entry_descriptor in enumerate(
-            array_of_entry_descriptors)])
-    return f'{value:s}\n'
+    pass
 
   def _ReadFileFooter(self, file_object, file_offset):
     """Reads a file footer.
@@ -4833,16 +2540,7 @@ class UUIDTextFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file footer cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('uuidtext_file_footer')
-
-    file_footer, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'file footer')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('uuidtext_file_footer', None)
-      self._DebugPrintStructureObject(file_footer, debug_info)
-
-    return file_footer
+    pass
 
   def _ReadFileHeader(self, file_object):
     """Reads a file header.
@@ -4856,25 +2554,7 @@ class UUIDTextFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file header cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('uuidtext_file_header')
-
-    file_header, _ = self._ReadStructureFromFileObject(
-        file_object, 0, data_type_map, 'file header')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('uuidtext_file_header', None)
-      self._DebugPrintStructureObject(file_header, debug_info)
-
-    format_version = (
-        file_header.major_format_version, file_header.minor_format_version)
-    if format_version != (2, 1):
-      format_version_string = '.'.join([
-          f'{file_header.major_format_version:d}',
-          f'{file_header.minor_format_version:d}'])
-      raise errors.ParseError(
-          f'Unsupported format version: {format_version_string:s}')
-
-    return file_header
+    pass
 
   def _ReadString(self, file_object, file_offset):
     """Reads a string.
@@ -4890,15 +2570,7 @@ class UUIDTextFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the string cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('cstring')
-
-    format_string, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'string')
-
-    if self._debug:
-      self._DebugPrintValue('Format string', format_string)
-
-    return format_string
+    pass
 
   def GetString(self, string_reference):
     """Retrieves a string.
@@ -4912,16 +2584,7 @@ class UUIDTextFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the string cannot be read.
     """
-    for file_offset, entry_descriptor in self._entry_descriptors:
-      if string_reference < entry_descriptor.offset:
-        continue
-
-      relative_offset = string_reference - entry_descriptor.offset
-      if relative_offset <= entry_descriptor.data_size:
-        file_offset += relative_offset
-        return self._ReadString(self._file_object, file_offset)
-
-    return None
+    pass
 
   def GetImagePath(self):
     """Retrieves the image path.
@@ -4929,7 +2592,7 @@ class UUIDTextFile(data_format.BinaryDataFile):
     Returns:
       str: image path or None if not available.
     """
-    return getattr(self._file_footer, 'image_path', None)
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads an uuidtext file-like object.
@@ -4940,14 +2603,4 @@ class UUIDTextFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    file_header = self._ReadFileHeader(file_object)
-
-    self._entry_descriptors = []
-
-    file_offset = file_object.tell()
-    for entry_descriptor in file_header.entry_descriptors:
-      self._entry_descriptors.append((file_offset, entry_descriptor))
-
-      file_offset += entry_descriptor.data_size
-
-    self._file_footer = self._ReadFileFooter(file_object, file_offset)
+    pass

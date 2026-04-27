@@ -99,30 +99,7 @@ class WindowsDefenderScanDetectionHistoryFile(data_format.BinaryDataFile):
     Raises:
       IOError: if the threat tracking data cannot be read.
     """
-    if self._debug:
-      self._DebugPrintText((
-          f'\nReading threat tracking data at offset: {file_offset:d} '
-          f'(0x{file_offset:08x})\n'))
-
-    data_type_map = self._GetDataTypeMap('uint32le')
-
-    values_data_size = self._ReadStructureFromByteStream(
-        threat_tracking_data, 0, data_type_map, 'values data size')
-
-    if values_data_size != 1:
-      values_data_offset = 4
-      values_data_end_offset = values_data_size
-    else:
-      header = self._ReadThreatTrackingHeader(threat_tracking_data)
-
-      values_data_offset = header.header_size + 4
-      values_data_end_offset = header.total_data_size
-
-    while values_data_offset < values_data_end_offset:
-      _, data_size = self._ReadThreatTrackingValue(
-          threat_tracking_data[values_data_offset:],
-          file_offset + values_data_offset)
-      values_data_offset += data_size
+    pass
 
   def _ReadThreatTrackingHeader(self, threat_tracking_data):
     """Reads the threat tracking header.
@@ -136,20 +113,7 @@ class WindowsDefenderScanDetectionHistoryFile(data_format.BinaryDataFile):
     Raises:
       IOError: if the threat tracking header cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('threat_tracking_header')
-
-    threat_tracking_header = self._ReadStructureFromByteStream(
-        threat_tracking_data, 0, data_type_map, 'threat tracking header')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('threat_tracking_header', None)
-      self._DebugPrintStructureObject(threat_tracking_header, debug_info)
-
-    if threat_tracking_header.header_size > 20:
-      # TODO: debug print additional data.
-      pass
-
-    return threat_tracking_header
+    pass
 
   def _ReadThreatTrackingValue(self, threat_tracking_data, file_offset):
     """Reads the threat tracking value.
@@ -165,19 +129,7 @@ class WindowsDefenderScanDetectionHistoryFile(data_format.BinaryDataFile):
     Raises:
       IOError: if the threat tracking value cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('threat_tracking_value')
-
-    context = dtfabric_data_maps.DataTypeMapContext()
-
-    threat_tracking_value = self._ReadStructureFromByteStream(
-        threat_tracking_data, file_offset, data_type_map,
-        'threat tracking value', context=context)
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('threat_tracking_value', None)
-      self._DebugPrintStructureObject(threat_tracking_value, debug_info)
-
-    return threat_tracking_value, context.byte_size
+    pass
 
   def _ReadValue(self, file_object, file_offset):
     """Reads the value.
@@ -192,29 +144,7 @@ class WindowsDefenderScanDetectionHistoryFile(data_format.BinaryDataFile):
     Raises:
       IOError: if the value cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('detection_history_value')
-
-    value, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'value')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('detection_history_value', None)
-      self._DebugPrintStructureObject(value, debug_info)
-
-    value_object = None
-    if value.data_type in (
-        0x00000000, 0x00000005, 0x00000006, 0x00000008):
-      value_object = value.value_integer
-    elif value.data_type == 0x0000000a:
-      value_object = value.value_filetime
-    elif value.data_type == 0x00000015:
-      value_object = value.value_string
-    elif value.data_type == 0x0000001e:
-      value_object = value.value_guid
-    elif value.data_type == 0x00000028:
-      value_object = value.data
-
-    return value_object
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads a Windows Defender scan DetectionHistory file-like object.
@@ -225,38 +155,4 @@ class WindowsDefenderScanDetectionHistoryFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    value_tuples = []
-
-    file_offset = 0
-    while file_offset < self._file_size:
-      value_object = self._ReadValue(file_object, file_offset)
-      value_tuples.append((file_offset, value_object))
-
-      file_offset = file_object.tell()
-
-    if self._debug:
-      value_index_set = 0
-      value_index = 0
-      for file_offset, value_object in value_tuples:
-        if value_object == 'Magic.Version:1.2':
-          if value_index_set < 2:
-            value_index_set += 1
-          value_index = 0
-
-        if (value_index_set, value_index) == (2, 5):
-          self._ReadThreatTrackingData(value_object, file_offset + 8)
-
-        else:
-          description = self._VALUE_DESCRIPTIONS[value_index_set].get(
-              value_index, f'UNKNOWN_{value_index_set:d}_{value_index:d}')
-
-          if (value_index_set, value_index) == (1, 4):
-            category_name = self._CATEGORY_NAME.get(value_object, 'UNKNOWN')
-            value_string = f'{value_object!s} ({category_name:s})'
-
-          else:
-            value_string = f'{value_object!s}'
-
-          self._DebugPrintValue(description, value_string)
-
-        value_index += 1
+    pass

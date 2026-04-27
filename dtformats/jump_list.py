@@ -45,8 +45,7 @@ class JumpListEntry(object):
       file_object (file): file-like object that contains the LNK file
           entry data.
     """
-    self.lnk_file = pylnk.file()
-    self.lnk_file.open_file_object(file_object)
+    pass
 
 
 class AutomaticDestinationsFile(data_format.BinaryDataFile):
@@ -85,8 +84,7 @@ class AutomaticDestinationsFile(data_format.BinaryDataFile):
     Returns:
       str: integer formatted as path size.
     """
-    number_of_bytes = integer * 2
-    return f'{integer:d} characters ({number_of_bytes:d} bytes)'
+    pass
 
   def _ReadDestList(self, root_item):
     """Reads the DestList stream.
@@ -97,22 +95,7 @@ class AutomaticDestinationsFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the root item or DestList stream is missing.
     """
-    if not root_item:
-      raise errors.ParseError('Missing OLECF root item')
-
-    olecf_item = root_item.get_sub_item_by_name('DestList')
-    if not olecf_item:
-      raise errors.ParseError('Missing DestList stream.')
-
-    # The DestList stream can be of size 0 if the Jump List is empty.
-    if olecf_item.size > 0:
-      self._ReadDestListHeader(olecf_item)
-
-      stream_offset = olecf_item.get_offset()
-      stream_size = olecf_item.get_size()
-      while stream_offset < stream_size:
-        entry_size = self._ReadDestListEntry(olecf_item, stream_offset)
-        stream_offset += entry_size
+    pass
 
   def _ReadDestListEntry(self, olecf_item, stream_offset):
     """Reads a DestList stream entry.
@@ -127,26 +110,7 @@ class AutomaticDestinationsFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the DestList stream entry cannot be read.
     """
-    if self._format_version == 1:
-      data_type_map = self._GetDataTypeMap('dest_list_entry_v1')
-      description = 'dest list entry v1'
-
-    elif self._format_version >= 2:
-      data_type_map = self._GetDataTypeMap('dest_list_entry_v2')
-      description = 'dest list entry v2'
-
-    else:
-      data_type_map = None
-      description = None
-
-    dest_list_entry, entry_data_size = self._ReadStructureFromFileObject(
-        olecf_item, stream_offset, data_type_map, description)
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('dest_list_entry', None)
-      self._DebugPrintStructureObject(dest_list_entry, debug_info)
-
-    return entry_data_size
+    pass
 
   def _ReadDestListHeader(self, olecf_item):
     """Reads the DestList stream header.
@@ -157,21 +121,7 @@ class AutomaticDestinationsFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the DestList stream header cannot be read.
     """
-    stream_offset = olecf_item.tell()
-    data_type_map = self._GetDataTypeMap('dest_list_header')
-
-    dest_list_header, _ = self._ReadStructureFromFileObject(
-        olecf_item, stream_offset, data_type_map, 'dest list header')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('dest_list_header', None)
-      self._DebugPrintStructureObject(dest_list_header, debug_info)
-
-    if dest_list_header.format_version not in (1, 2, 3, 4):
-      raise errors.ParseError(
-          f'Unsupported format version: {dest_list_header.format_version:d}')
-
-    self._format_version = dest_list_header.format_version
+    pass
 
   def _ReadJumpListEntry(self, olecf_item):
     """Reads a jump list entry.
@@ -185,22 +135,7 @@ class AutomaticDestinationsFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the jump list entry cannot be read.
     """
-    if self._debug:
-      self._DebugPrintText(f'Reading LNK file from stream: {olecf_item.name:s}')
-
-    jump_list_entry = JumpListEntry(olecf_item.name)
-
-    try:
-      jump_list_entry.ReadFileObject(olecf_item)
-    except IOError as exception:
-      raise errors.ParseError((
-          f'Unable to parse LNK file from stream: {olecf_item.name:s} '
-          f'with error: {exception!s}'))
-
-    if self._debug:
-      self._DebugPrintText('\n')
-
-    return jump_list_entry
+    pass
 
   def Close(self):
     """Closes an Automatic Destinations Jump List file.
@@ -209,11 +144,7 @@ class AutomaticDestinationsFile(data_format.BinaryDataFile):
       IOError: if the file is not opened.
       OSError: if the file is not opened.
     """
-    if self._olecf_file:
-      self._olecf_file.close()
-      self._olecf_file = None
-
-    super(AutomaticDestinationsFile, self).Close()
+    pass
 
   def GetJumpListEntries(self):
     """Retrieves jump list entries.
@@ -221,9 +152,7 @@ class AutomaticDestinationsFile(data_format.BinaryDataFile):
     Yields:
       JumpListEntry: a jump list entry.
     """
-    for olecf_item in iter(self._olecf_file.root_item.sub_items):  # pylint: disable=no-member
-      if olecf_item.name != 'DestList':
-        yield self._ReadJumpListEntry(olecf_item)
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads an Automatic Destinations Jump List file-like object.
@@ -234,12 +163,7 @@ class AutomaticDestinationsFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    olecf_file = pyolecf.file()
-    olecf_file.open_file_object(file_object)
-
-    self._ReadDestList(olecf_file.root_item)
-
-    self._olecf_file = olecf_file
+    pass
 
 
 class CustomDestinationsFile(data_format.BinaryDataFile):
@@ -287,8 +211,7 @@ class CustomDestinationsFile(data_format.BinaryDataFile):
     Returns:
       str: integer formatted as a category type .
     """
-    category_type_string = self._CATEGORY_TYPES.get(integer, 'UNKNOWN')
-    return f'{integer:d} ({category_type_string:s})'
+    pass
 
   def _ReadCategoryFooter(self, file_object):
     """Reads the category footer.
@@ -299,19 +222,7 @@ class CustomDestinationsFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the category footer cannot be read.
     """
-    file_offset = file_object.tell()
-    data_type_map = self._GetDataTypeMap('custom_category_footer')
-
-    category_footer, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'category footer')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('custom_category_footer', None)
-      self._DebugPrintStructureObject(category_footer, debug_info)
-
-    if category_footer.signature != self._CATEGORY_FOOTER_SIGNATURE:
-      raise errors.ParseError(
-          f'Invalid footer signature at offset: 0x{file_offset:08x}.')
+    pass
 
   def _ReadCategoryHeader(self, file_object, file_offset):
     """Reads a category header.
@@ -328,44 +239,7 @@ class CustomDestinationsFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the category header cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('custom_category_header')
-
-    category_header, bytes_read = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'category header')
-
-    if category_header.category_type > 2:
-      raise errors.ParseError(
-          f'Unsupported category type: {category_header.category_type:d}.')
-
-    file_offset += bytes_read
-    total_bytes_read = bytes_read
-
-    data_type_map = self._GetDataTypeMap(
-        f'custom_category_header_type_{category_header.category_type:d}')
-
-    category_header_value, bytes_read = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'category header values')
-
-    if category_header.category_type == 0:
-      setattr(category_header, 'number_of_characters',
-              category_header_value.number_of_characters)
-      setattr(category_header, 'category_name',
-              category_header_value.category_name)
-
-    if category_header.category_type in (0, 2):
-      setattr(category_header, 'number_of_entries',
-              category_header_value.number_of_entries)
-    else:
-      setattr(category_header, 'category_identifier',
-              category_header_value.category_identifier)
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('custom_category_header', None)
-      self._DebugPrintStructureObject(category_header, debug_info)
-
-    total_bytes_read += bytes_read
-
-    return category_header, total_bytes_read
+    pass
 
   def _ReadFileHeader(self, file_object):
     """Reads the file header.
@@ -379,16 +253,7 @@ class CustomDestinationsFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file header cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('custom_file_header')
-
-    file_header, bytes_read = self._ReadStructureFromFileObject(
-        file_object, 0, data_type_map, 'file header')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('custom_file_header', None)
-      self._DebugPrintStructureObject(file_header, debug_info)
-
-    return file_header, bytes_read
+    pass
 
   def _ReadJumpListEntry(self, file_object):
     """Reads a jump list entry.
@@ -402,24 +267,7 @@ class CustomDestinationsFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the jump list entry cannot be read.
     """
-    file_offset = file_object.tell()
-    if self._debug:
-      self._DebugPrintText(
-          f'Reading LNK file at offset: 0x{file_offset:08x}\n')
-
-    jump_list_entry = JumpListEntry(f'0x{file_offset:08x}')
-
-    try:
-      jump_list_entry.ReadFileObject(file_object)
-    except IOError as exception:
-      raise errors.ParseError((
-          f'Unable to parse LNK file at offset: 0x{file_offset:08x} '
-          f'with error: {exception!s}'))
-
-    if self._debug:
-      self._DebugPrintText('\n')
-
-    return jump_list_entry
+    pass
 
   def GetJumpListEntries(self):
     """Retrieves jump list entries.
@@ -430,7 +278,7 @@ class CustomDestinationsFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the jump list entries cannot be read.
     """
-    yield from self._entries
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads a Custom Destinations Jump List file-like object.
@@ -441,60 +289,4 @@ class CustomDestinationsFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    file_header, file_offset = self._ReadFileHeader(file_object)
-
-    data_type_map = self._GetDataTypeMap('custom_entry_header')
-
-    for _ in range(file_header.number_of_categories):
-      category_header, bytes_read = self._ReadCategoryHeader(
-          file_object, file_offset)
-
-      file_offset += bytes_read
-
-      number_of_entries = getattr(category_header, 'number_of_entries', 0)
-      for entry_index in range(number_of_entries):
-        if self._file_size - file_offset < 16:
-          break
-
-        try:
-          entry_header, _ = self._ReadStructureFromFileObject(
-              file_object, file_offset, data_type_map, 'entry header')
-
-        except errors.ParseError as exception:
-          raise errors.ParseError((
-              f'Unable to parse entry: {entry_index:d}  at offset: '
-              f'0x{file_offset:08x} with error: {exception!s}'))
-
-        if entry_header.guid == self._LNK_GUID:
-          file_offset += 16
-
-          remaining_file_size = self._file_size - file_offset
-          data_range_file_object = data_range.DataRange(
-              file_object, data_offset=file_offset,
-              data_size=remaining_file_size)
-
-          jump_list_entry = self._ReadJumpListEntry(data_range_file_object)
-
-          self._entries.append(jump_list_entry)
-
-          # We cannot trust the file size in the LNK data so we get the last
-          # offset that was read instead. Because of DataRange the offset will
-          # be relative to the start of the LNK data.
-          entry_data_size = data_range_file_object.get_offset()
-
-          file_offset += entry_data_size
-
-        elif entry_header.guid[:4] != self._CATEGORY_FOOTER_SIGNATURE:
-          raise errors.ParseError((
-              f'Unsupported entry: {entry_index:d} at offset: '
-              f'0x{file_offset:08x}'))
-
-        file_object.seek(file_offset, os.SEEK_SET)
-
-      self._ReadCategoryFooter(file_object)
-
-      file_offset += 4
-
-    if self._debug and file_offset < self._file_size:
-      trailing_data = file_object.read(self._file_size - file_offset)
-      self._DebugPrintData('Trailing data', trailing_data)
+    pass

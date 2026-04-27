@@ -49,16 +49,7 @@ class FseventsFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the page header cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('dls_page_header')
-
-    dls_page_header, bytes_read = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'DLS page header')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('dls_page_header', None)
-      self._DebugPrintStructureObject(dls_page_header, debug_info)
-
-    return dls_page_header, bytes_read
+    pass
 
   def _ReadDLSRecord(self, file_object, file_offset, format_version):
     """Reads a DLS record.
@@ -76,21 +67,7 @@ class FseventsFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the record cannot be read.
     """
-    if format_version == 1:
-      data_type_map = self._GetDataTypeMap('dls_record_v1')
-    elif format_version == 2:
-      data_type_map = self._GetDataTypeMap('dls_record_v2')
-    else:
-      data_type_map = None
-
-    dls_record, bytes_read = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'DLS record')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('dls_record', None)
-      self._DebugPrintStructureObject(dls_record, debug_info)
-
-    return dls_record, bytes_read
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads a MacOS fseventsd file-like object.
@@ -101,32 +78,4 @@ class FseventsFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    gzipf_file = pygzipf.file()
-    gzipf_file.open_file_object(file_object)
-
-    try:
-      file_offset = 0
-      file_size = gzipf_file.get_uncompressed_data_size()
-
-      while file_offset < file_size:
-        page_header, bytes_read = self._ReadDLSPageHeader(
-            gzipf_file, file_offset)
-
-        page_end_offset = file_offset + page_header.page_size
-        file_offset += bytes_read
-
-        while file_offset < page_end_offset:
-          if page_header.signature == self._DLS_V1_SIGNATURE:
-            format_version = 1
-          elif page_header.signature == self._DLS_V2_SIGNATURE:
-            format_version = 2
-          else:
-            format_version = 0
-
-          _, bytes_read = self._ReadDLSRecord(
-              gzipf_file, file_offset, format_version)
-
-          file_offset += bytes_read
-
-    finally:
-      gzipf_file.close()
+    pass

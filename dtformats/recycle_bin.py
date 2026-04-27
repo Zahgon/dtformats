@@ -52,21 +52,7 @@ class RecycleBinMetadataFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file header cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('recycle_bin_metadata_file_header')
-
-    file_header, _ = self._ReadStructureFromFileObject(
-        file_object, 0, data_type_map, 'file header')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get(
-          'recycle_bin_metadata_file_header', None)
-      self._DebugPrintStructureObject(file_header, debug_info)
-
-    if file_header.format_version not in self._SUPPORTED_FORMAT_VERSION:
-      raise errors.ParseError(
-          f'Unsupported format version: {file_header.format_version:d}')
-
-    return file_header
+    pass
 
   def _ReadOriginalFilename(self, file_object, format_version):
     """Reads the original filename.
@@ -81,27 +67,7 @@ class RecycleBinMetadataFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the original filename cannot be read.
     """
-    if format_version == 1:
-      data_type_map_name = 'recycle_bin_metadata_utf16le_string'
-      description = 'UTF-16 little-endian string'
-    else:
-      data_type_map_name = 'recycle_bin_metadata_utf16le_string_with_size'
-      description = 'UTF-16 little-endian string with size'
-
-    file_offset = file_object.tell()
-    data_type_map = self._GetDataTypeMap(data_type_map_name)
-
-    try:
-      original_filename, _ = self._ReadStructureFromFileObject(
-          file_object, file_offset, data_type_map, description)
-    except (ValueError, errors.ParseError) as exception:
-      raise errors.ParseError(
-          f'Unable to parse original filename with error: {exception!s}')
-
-    if format_version == 1:
-      return original_filename.rstrip('\x00')
-
-    return original_filename.string.rstrip('\x00')
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads a Windows Recycle.Bin metadata ($I) file-like object.
@@ -112,16 +78,4 @@ class RecycleBinMetadataFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    file_header = self._ReadFileHeader(file_object)
-
-    self.format_version = file_header.format_version
-    self.deletion_time = file_header.deletion_time
-    self.original_file_size = file_header.original_file_size
-
-    self.original_filename = self._ReadOriginalFilename(
-        file_object, file_header.format_version)
-
-    if self._debug:
-      self._DebugPrintValue('Original filename', self.original_filename)
-
-      self._DebugPrintText('\n')
+    pass

@@ -46,11 +46,11 @@ class StdoutWriter(OutputWriter):
 
   def Close(self):
     """Closes the output writer object."""
-    return
+    pass
 
   def Open(self):
     """Opens the output writer object."""
-    return
+    pass
 
   def WriteText(self, text):
     """Writes text to the output.
@@ -58,7 +58,7 @@ class StdoutWriter(OutputWriter):
     Args:
       text (str): text to write.
     """
-    print(text, end='')
+    pass
 
   def WriteValue(self, description, value):
     """Writes a value.
@@ -67,7 +67,4 @@ class StdoutWriter(OutputWriter):
       description (str): description.
       value (object): value.
     """
-    description_no_tabs = description.replace('\t', ' ' * 8)
-    alignment, _ = divmod(len(description_no_tabs), 8)
-    alignment_string = '\t' * (8 - alignment + 1)
-    self.WriteText(f'{description:s}{alignment_string:s}: {value!s}\n')
+    pass

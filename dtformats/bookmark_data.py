@@ -37,12 +37,7 @@ class MacOSBackgroundItemBookmarkData(data_format.BinaryDataFile):
     Returns:
       str: formatted array of tagged values.
     """
-    value = '\n'.join([
-        (f'\ttag: 0x{entry.value_tag:04x}, '
-         f'data record offset: 0x{entry.value_data_record_offset:08x}, '
-         f'unknown1: 0x{entry.unknown1:08x}')
-        for entry in array])
-    return f'{value:s}\n'
+    pass
 
   def _ReadDataRecord(self, file_object, file_offset):
     """Reads a data record.
@@ -58,16 +53,7 @@ class MacOSBackgroundItemBookmarkData(data_format.BinaryDataFile):
     Raises:
       ParseError: if the data record cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('bookmark_data_record')
-
-    data_record, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'data record')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('bookmark_data_record', None)
-      self._DebugPrintStructureObject(data_record, debug_info)
-
-    return data_record
+    pass
 
   def _ReadHeader(self, file_object, file_offset):
     """Reads a header.
@@ -82,16 +68,7 @@ class MacOSBackgroundItemBookmarkData(data_format.BinaryDataFile):
     Raises:
       ParseError: if the header cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('bookmark_data_header')
-
-    header, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'header')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('bookmark_data_header', None)
-      self._DebugPrintStructureObject(header, debug_info)
-
-    return header
+    pass
 
   def _ReadIntegersArray(
       self, file_object, data_area_offset, data_record_offsets):
@@ -106,15 +83,7 @@ class MacOSBackgroundItemBookmarkData(data_format.BinaryDataFile):
     Returns:
       list[str]: integers.
     """
-    integers_array = []
-
-    for data_record_offset in data_record_offsets:
-      data_record = self._ReadDataRecord(
-          file_object, data_area_offset + data_record_offset)
-
-      integers_array.append(data_record.integer)
-
-    return integers_array
+    pass
 
   def _ReadStringsArray(
       self, file_object, data_area_offset, data_record_offsets):
@@ -129,15 +98,7 @@ class MacOSBackgroundItemBookmarkData(data_format.BinaryDataFile):
     Returns:
       list[str]: strings.
     """
-    strings_array = []
-
-    for data_record_offset in data_record_offsets:
-      data_record = self._ReadDataRecord(
-          file_object, data_area_offset + data_record_offset)
-
-      strings_array.append(data_record.string)
-
-    return strings_array
+    pass
 
   def _ReadTableOfContents(self, file_object, file_offset):
     """Reads a table of contents (TOC).
@@ -153,19 +114,7 @@ class MacOSBackgroundItemBookmarkData(data_format.BinaryDataFile):
     Raises:
       ParseError: if the table of contents (TOC) cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('bookmark_data_toc')
-
-    table_of_contents, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'table of contents (TOC)')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('bookmark_data_toc', None)
-      self._DebugPrintStructureObject(table_of_contents, debug_info)
-
-    if table_of_contents.next_toc_offset != 0:
-      raise errors.ParseError('Unsupported next TOC offset')
-
-    return table_of_contents
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads a Mac OS backgrounditems.btm bookmark data file-like object.
@@ -176,77 +125,4 @@ class MacOSBackgroundItemBookmarkData(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    header = self._ReadHeader(file_object, 0)
-
-    if header.size != self._file_size:
-      raise errors.ParseError('Unsupported bookmark data size')
-
-    if header.data_area_offset != 48:
-      raise errors.ParseError('Unsupported bookmark data area offset')
-
-    data_type_map = self._GetDataTypeMap('uint32le')
-
-    data_area_size, _ = self._ReadStructureFromFileObject(
-        file_object, header.data_area_offset, data_type_map, 'data area size')
-
-    if self._debug:
-      value_string, _ = self._FormatIntegerAsDecimal(data_area_size)
-      self._DebugPrintValue('Data area size', value_string)
-
-      self._DebugPrintText('\n')
-
-    table_of_contents = self._ReadTableOfContents(
-        file_object, header.data_area_offset + data_area_size)
-
-    for tagged_value in table_of_contents.tagged_values:
-      if self._debug:
-        value_string, _ = self._FormatIntegerAsHexadecimal4(
-            tagged_value.value_tag)
-        self._DebugPrintValue('Value tag', value_string)
-
-      data_record_offset = (
-          header.data_area_offset + tagged_value.value_data_record_offset)
-      data_record = self._ReadDataRecord(file_object, data_record_offset)
-
-      if data_record.data_type == 0x00000400:
-        # TODO: change dtFabric to support setting float64be directly in struct
-        data_type_map = self._GetDataTypeMap('float64be')
-        cocoa_timestamp = self._ReadStructureFromByteStream(
-            data_record.data, 0, data_type_map, 'Floating-point 64-bit')
-
-        if self._debug:
-          value_string, _ = self._FormatFloatingPoint(cocoa_timestamp)
-          self._DebugPrintValue('Cocoa timestamp', value_string)
-
-          self._DebugPrintText('\n')
-
-      elif tagged_value.value_tag == 0x1004:
-        strings_array = self._ReadStringsArray(
-            file_object, header.data_area_offset, data_record.integers)
-
-        if self._debug:
-          value_string = '/'.join(strings_array)
-          self._DebugPrintValue('Path', value_string)
-
-          self._DebugPrintText('\n')
-
-      elif tagged_value.value_tag == 0x1005:
-        integers_array = self._ReadIntegersArray(
-            file_object, header.data_area_offset, data_record.integers)
-
-        if self._debug:
-          value_string, _ = self._FormatArrayOfIntegersAsDecimals(
-              integers_array)
-          self._DebugPrintValue('Integers array', value_string)
-
-          self._DebugPrintText('\n')
-
-      elif tagged_value.value_tag in (0x1010, 0x2020):
-        data_type_map = self._GetDataTypeMap('bookmark_data_property_flags')
-        property_flags = self._ReadStructureFromByteStream(
-            data_record.data, 0, data_type_map, 'Property flags')
-
-        if self._debug:
-          debug_info = self._DEBUG_INFORMATION.get(
-              'bookmark_data_property_flags', None)
-          self._DebugPrintStructureObject(property_flags, debug_info)
+    pass

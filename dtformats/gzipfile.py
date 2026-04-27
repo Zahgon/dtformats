@@ -45,16 +45,7 @@ class GZipFile(data_format.BinaryDataFile):
     Returns:
       tuple[bytes, bytes]: decompressed data and remaining data.
     """
-    data_segments = []
-    while compressed_data:
-      data = zlib_decompressor.decompress(compressed_data)
-      if not data:
-        break
-
-      data_segments.append(data)
-      compressed_data = getattr(zlib_decompressor, 'unused_data', b'')
-
-    return b''.join(data_segments), compressed_data
+    pass
 
   def _ReadMemberCompressedData(self, file_object):
     """Reads a member compressed data.
@@ -62,18 +53,7 @@ class GZipFile(data_format.BinaryDataFile):
     Args:
       file_object (file): file-like object.
     """
-    zlib_decompressor = zlib.decompressobj(-zlib.MAX_WBITS)
-    compressed_data = file_object.read(self._BUFFER_SIZE)
-    while compressed_data:
-      data, compressed_data = self._ReadCompressedData(
-          zlib_decompressor, compressed_data)
-      if compressed_data:
-        file_object.seek(-len(compressed_data), os.SEEK_CUR)
-
-      if not data:
-        break
-
-      compressed_data = file_object.read(self._BUFFER_SIZE)
+    pass
 
   def _ReadMemberFooter(self, file_object):
     """Reads a member footer.
@@ -84,15 +64,7 @@ class GZipFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the member footer cannot be read.
     """
-    file_offset = file_object.tell()
-    data_type_map = self._GetDataTypeMap('gzip_member_footer')
-
-    member_footer, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'member footer')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('gzip_member_footer', None)
-      self._DebugPrintStructureObject(member_footer, debug_info)
+    pass
 
   def _ReadMemberHeader(self, file_object):
     """Reads a member header.
@@ -103,56 +75,7 @@ class GZipFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the member header cannot be read.
     """
-    file_offset = file_object.tell()
-    data_type_map = self._GetDataTypeMap('gzip_member_header')
-
-    member_header, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'member header')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('gzip_member_header', None)
-      self._DebugPrintStructureObject(member_header, debug_info)
-
-    if member_header.signature != self._GZIP_SIGNATURE:
-      raise errors.ParseError(
-          f'Unsupported signature: 0x{member_header.signature:04x}.')
-
-    if member_header.compression_method != self._COMPRESSION_METHOD_DEFLATE:
-      raise errors.ParseError((
-          f'Unsupported compression method: '
-          f'{member_header.compression_method:d}.'))
-
-    if member_header.flags & self._FLAG_FEXTRA:
-      file_offset = file_object.tell()
-      data_type_map = self._GetDataTypeMap('uint16le')
-
-      extra_field_data_size, _ = self._ReadStructureFromFileObject(
-          file_object, file_offset, data_type_map, 'extra field data size')
-
-      file_object.seek(extra_field_data_size, os.SEEK_CUR)
-
-    if member_header.flags & self._FLAG_FNAME:
-      file_offset = file_object.tell()
-      data_type_map = self._GetDataTypeMap('cstring')
-
-      value_string, _ = self._ReadStructureFromFileObject(
-          file_object, file_offset, data_type_map, 'original filename')
-
-      if self._debug:
-        self._DebugPrintValue('Original filename', value_string)
-
-    if member_header.flags & self._FLAG_FCOMMENT:
-      file_offset = file_object.tell()
-      data_type_map = self._GetDataTypeMap('cstring')
-
-      value_string, _ = self._ReadStructureFromFileObject(
-          file_object, file_offset, data_type_map, 'comment')
-
-      if self._debug:
-        self._DebugPrintValue('Comment', value_string)
-
-    if member_header.flags & self._FLAG_FHCRC:
-      file_object.read(2)
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads a GZip file-like object.
@@ -163,10 +86,4 @@ class GZipFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    file_offset = 0
-    while file_offset < self._file_size:
-      self._ReadMemberHeader(file_object)
-      self._ReadMemberCompressedData(file_object)
-      self._ReadMemberFooter(file_object)
-
-      file_offset = file_object.tell()
+    pass

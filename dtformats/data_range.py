@@ -106,7 +106,7 @@ class DataRange(object):
     Returns:
       int: offset.
     """
-    return self._current_offset
+    pass
 
   # Pythonesque alias for get_offset().
   def tell(self):
@@ -115,7 +115,7 @@ class DataRange(object):
     Returns:
       int: offset.
     """
-    return self.get_offset()
+    pass
 
   def get_size(self):
     """Retrieves the size of the file-like object.
@@ -123,7 +123,7 @@ class DataRange(object):
     Returns:
       int: size.
     """
-    return self.data_size
+    pass
 
   def seekable(self):
     """Determines if a file-like object is seekable.
@@ -131,4 +131,4 @@ class DataRange(object):
     Returns:
       bool: True if seekable.
     """
-    return True
+    pass

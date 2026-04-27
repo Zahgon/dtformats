@@ -61,36 +61,7 @@ class EMFFile(data_format.BinaryDataFile):
     Args:
       file_header (emf_file_header): file header.
     """
-    record_type_string = self._RECORD_TYPE.GetName(
-        file_header.record_type) or 'UNKNOWN'
-    self._DebugPrintValue('Record type', (
-        f'0x{file_header.record_type:04x} ({record_type_string:s})'))
-
-    self._DebugPrintValue('Record size', f'{file_header.record_size:d}')
-
-    self._DebugPrintValue('Signature', f'0x{file_header.signature:04x}')
-
-    self._DebugPrintValue(
-        'Format version', f'0x{file_header.format_version:04x}')
-
-    self._DebugPrintValue('File size', f'{file_header.file_size:d}')
-
-    self._DebugPrintValue(
-        'Number of records', f'{file_header.number_of_records:d}')
-
-    self._DebugPrintValue(
-        'Number of handles', f'{file_header.number_of_handles:d}')
-
-    self._DebugPrintValue('Unknown (reserved)', f'0x{file_header.unknown1:04x}')
-
-    self._DebugPrintValue(
-        'Description string size', f'{file_header.description_string_size:d}')
-
-    self._DebugPrintValue(
-        'Description string offset',
-        f'0x{file_header.description_string_offset:04x}')
-
-    self._DebugPrintText('\n')
+    pass
 
   def _DebugPrintRecordHeader(self, record_header):
     """Prints record header debug information.
@@ -98,14 +69,7 @@ class EMFFile(data_format.BinaryDataFile):
     Args:
       record_header (emf_record_header): record header.
     """
-    record_type_string = self._RECORD_TYPE.GetName(
-        record_header.record_type) or 'UNKNOWN'
-    self._DebugPrintValue('Record type', (
-        f'0x{record_header.record_type:04x} ({record_type_string:s})'))
-
-    self._DebugPrintValue('Record size', f'{record_header.record_size:d}')
-
-    self._DebugPrintText('\n')
+    pass
 
   def _ReadFileHeader(self, file_object):
     """Reads a file header.
@@ -116,15 +80,7 @@ class EMFFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file header cannot be read.
     """
-    file_offset = file_object.tell()
-
-    data_type_map = self._GetDataTypeMap('emf_file_header')
-
-    file_header, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'file header')
-
-    if self._debug:
-      self._DebugPrintFileHeader(file_header)
+    pass
 
     # TODO: check record type
     # TODO: check record size
@@ -144,23 +100,7 @@ class EMFFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the record cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('emf_record_header')
-
-    record_header, data_offset = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'record header')
-
-    if self._debug:
-      self._DebugPrintRecordHeader(record_header)
-
-    data_size = record_header.record_size - (data_offset - file_offset)
-
-    if self._debug:
-      self._ReadRecordData(
-          file_object, record_header.record_type, data_size)
-
-    return Record(
-        record_header.record_type,
-        record_header.record_size, data_offset, data_size)
+    pass
 
   def _ReadRecordData(self, file_object, record_type, data_size):
     """Reads a record.
@@ -173,39 +113,7 @@ class EMFFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the record data cannot be read.
     """
-    record_data = file_object.read(data_size)
-
-    if self._debug and data_size > 0:
-      self._DebugPrintData('Record data', record_data)
-
-    # TODO: use lookup dict with callback.
-    data_type_map = self._EMF_RECORD_DATA_STRUCT_TYPES.get(record_type, None)
-    if not data_type_map:
-      return
-
-    try:
-      record = data_type_map.MapByteStream(record_data)
-    except dtfabric_errors.MappingError as exception:
-      raise errors.ParseError(
-          f'Unable to parse record data with error: {exception!s}')
-
-    if self._debug:
-      if record_type == 0x0018:
-        self._DebugPrintValue('Color', f'0x{record.color:04x}')
-
-      elif record_type == 0x0025:
-        stock_object_string = self._EMF_STOCK_OBJECT.GetName(
-            record.object_identifier)
-
-        if stock_object_string:
-          value_string = (
-              f'0x{record.object_identifier:08x} ({stock_object_string:s})')
-        else:
-          value_string = f'0x{record.object_identifier:08x}'
-
-        self._DebugPrintValue('Object identifier', value_string)
-
-      self._DebugPrintText('\n')
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads a Enhanced Metafile Format (EMF) file-like object.
@@ -213,13 +121,7 @@ class EMFFile(data_format.BinaryDataFile):
     Args:
       file_object (file): file-like object.
     """
-    self._ReadFileHeader(file_object)
-
-    file_offset = file_object.tell()
-    while file_offset < self._file_size:
-      record = self._ReadRecord(file_object, file_offset)
-
-      file_offset += record.size
+    pass
 
 
 class WMFFile(data_format.BinaryDataFile):
@@ -578,19 +480,7 @@ class WMFFile(data_format.BinaryDataFile):
     Args:
       file_header (wmf_header): file header.
     """
-    self._DebugPrintValue('File type', f'0x{file_header.file_type:04x}')
-    self._DebugPrintValue('Record size', f'{file_header.record_size:d}')
-    self._DebugPrintValue('Format version', f'{file_header.format_version:d}')
-    self._DebugPrintValue('File size lower', f'{file_header.file_size_lower:d}')
-    self._DebugPrintValue('File size upper', f'{file_header.file_size_upper:d}')
-    self._DebugPrintValue(
-        'Maximum number of object',
-        f'{file_header.maximum_number_of_objects:d}')
-    self._DebugPrintValue(
-        'Largest record size', f'{file_header.largest_record_size:d}')
-    self._DebugPrintValue(
-        'Number of records', f'{file_header.number_of_records:d}')
-    self._DebugPrintText('\n')
+    pass
 
   def _DebugPrintPlaceable(self, placeable):
     """Prints placeable debug information.
@@ -598,15 +488,7 @@ class WMFFile(data_format.BinaryDataFile):
     Args:
       placeable (wmf_placeable): placeable.
     """
-    self._DebugPrintValue('Signature', f'0x{placeable.signature:08x}')
-    self._DebugPrintValue(
-        'Resource handle', f'0x{placeable.resource_handle:04x}')
-    self._DebugPrintData('Bounding box', placeable.bounding_box)
-    self._DebugPrintValue(
-        'Number of units per inch', f'{placeable.number_of_units_per_inch:d}')
-    self._DebugPrintValue('Unknown1', f'0x{placeable.unknown1:08x}')
-    self._DebugPrintValue('Checksum', f'0x{placeable.checksum:04x}')
-    self._DebugPrintText('\n')
+    pass
 
   def _DebugPrintRecordHeader(self, record_header):
     """Prints record header debug information.
@@ -614,16 +496,7 @@ class WMFFile(data_format.BinaryDataFile):
     Args:
       record_header (wmf_record_header): record header.
     """
-    number_of_bytes = record_header.record_size * 2
-    self._DebugPrintValue('Record size', (
-        f'{record_header.record_size:d} ({number_of_bytes:d} bytes)'))
-
-    record_type_string = self._RECORD_TYPE.GetName(
-        record_header.record_type) or 'UNKNOWN'
-    self._DebugPrintValue('Record type', (
-        f'0x{record_header.record_type:04x} ({record_type_string:s})'))
-
-    self._DebugPrintText('\n')
+    pass
 
   def _ReadHeader(self, file_object):
     """Reads a header.
@@ -634,22 +507,7 @@ class WMFFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the header cannot be read.
     """
-    file_offset = file_object.tell()
-
-    data_type_map = self._GetDataTypeMap('wmf_header')
-
-    header, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'header')
-
-    if self._debug:
-      self._DebugPrintHeader(header)
-
-    if header.file_type not in (1, 2):
-      raise errors.ParseError(f'Unsupported file type: {header.file_type:d}')
-
-    if header.record_size != 9:
-      raise errors.ParseError(
-          f'Unsupported record size: {header.record_size:d}')
+    pass
 
   def _ReadPlaceable(self, file_object):
     """Reads a placeable.
@@ -660,15 +518,7 @@ class WMFFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the placeable cannot be read.
     """
-    file_offset = file_object.tell()
-
-    data_type_map = self._GetDataTypeMap('wmf_placeable')
-
-    placeable, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'placeable')
-
-    if self._debug:
-      self._DebugPrintPlaceable(placeable)
+    pass
 
   def _ReadRecord(self, file_object, file_offset):
     """Reads a record.
@@ -684,24 +534,7 @@ class WMFFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the record cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('wmf_record_header')
-
-    record_header, data_offset = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'record header')
-
-    if self._debug:
-      self._DebugPrintRecordHeader(record_header)
-
-    record_size = record_header.record_size * 2
-
-    data_size = record_size - (data_offset - file_offset)
-
-    if self._debug:
-      self._ReadRecordData(
-          file_object, record_header.record_type, data_size)
-
-    return Record(
-        record_header.record_type, record_size, data_offset, data_size)
+    pass
 
   def _ReadRecordData(self, file_object, record_type, data_size):
     """Reads a record.
@@ -714,73 +547,7 @@ class WMFFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the record cannot be read.
     """
-    record_data = file_object.read(data_size)
-
-    if self._debug and data_size > 0:
-      self._DebugPrintData('Record data', record_data)
-
-    # TODO: use lookup dict with callback.
-    data_type_map = self._WMF_RECORD_DATA_STRUCT_TYPES.get(record_type, None)
-    if not data_type_map:
-      return
-
-    try:
-      record = data_type_map.MapByteStream(record_data)
-    except dtfabric_errors.MappingError as exception:
-      raise errors.ParseError(
-          f'Unable to parse record data with error: {exception!s}')
-
-    if self._debug:
-      if record_type == 0x0103:
-        map_mode_string = self._MAP_MODE.GetName(record.map_mode) or 'UNKNOWN'
-        self._DebugPrintValue(
-            'Map mode', f'0x{record.map_mode:04x} ({map_mode_string:s})')
-
-      elif record_type == 0x0107:
-        stretch_mode_string = self._MAP_MODE.GetName(
-            record.stretch_mode) or 'UNKNOWN'
-        self._DebugPrintValue('Stretch mode', (
-            f'0x{record.stretch_mode:04x} ({stretch_mode_string:s})'))
-
-      elif record_type == 0x0127:
-        self._DebugPrintValue(
-            'Number of saved device context',
-            f'{record.number_of_saved_device_context:d}')
-
-      elif record_type in (0x020b, 0x020c):
-        self._DebugPrintValue('X coordinate', f'{record.x_coordinate:d}')
-
-        self._DebugPrintValue('Y coordinate', f'{record.y_coordinate:d}')
-
-      elif record_type == 0x0b41:
-        raster_operation_string = self._WMF_RASTER_OPERATIONS.get(
-            record.raster_operation, 'UNKNOWN')
-        self._DebugPrintValue('Raster operation', (
-            f'0x{record.raster_operation:08x} ({raster_operation_string:s})'))
-
-        self._DebugPrintValue('Source height', f'{record.source_height:d}')
-
-        self._DebugPrintValue('Source width', f'{record.source_width:d}')
-
-        self._DebugPrintValue(
-            'Source X coordinate', f'{record.source_x_coordinate:d}')
-
-        self._DebugPrintValue(
-            'Source Y coordinate', f'{record.source_y_coordinate:d}')
-
-        self._DebugPrintValue(
-            'Destination height', f'{record.destination_height:d}')
-
-        self._DebugPrintValue(
-            'Destination width', f'{record.destination_width:d}')
-
-        self._DebugPrintValue(
-            'Destination X coordinate', f'{record.destination_x_coordinate:d}')
-
-        self._DebugPrintValue(
-            'Destination Y coordinate', f'{record.destination_y_coordinate:d}')
-
-      self._DebugPrintText('\n')
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads a Windows Metafile Format (WMF) file-like object.
@@ -791,20 +558,4 @@ class WMFFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    try:
-      signature = file_object.read(4)
-      file_object.seek(-4, os.SEEK_CUR)
-    except IOError as exception:
-      raise errors.ParseError(
-          f'Unable to read file signature with error: {exception!s}')
-
-    if signature == self._WMF_PLACEABLE_SIGNATURE:
-      self._ReadPlaceable(file_object)
-
-    self._ReadHeader(file_object)
-
-    file_offset = file_object.tell()
-    while file_offset < self._file_size:
-      record = self._ReadRecord(file_object, file_offset)
-
-      file_offset += record.size
+    pass

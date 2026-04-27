@@ -31,17 +31,7 @@ class USNRecords(data_format.BinaryDataFile):
     Raises:
       ParseError: if the record cannot be read.
     """
-    file_offset = file_object.tell()
-    data_type_map = self._GetDataTypeMap('usn_record_v2')
-
-    usn_record, data_size = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'USN record (version 2)')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('usn_record_v2', None)
-      self._DebugPrintStructureObject(usn_record, debug_info)
-
-    return usn_record, data_size
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads a file-like object containing USN change journal records.
@@ -52,7 +42,7 @@ class USNRecords(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    self._file_object = file_object
+    pass
 
   def ReadRecords(self):
     """Reads USN change journal records.
@@ -63,22 +53,4 @@ class USNRecords(data_format.BinaryDataFile):
     Raises:
       ParseError: if a record cannot be read.
     """
-    self._file_object.seek(0, os.SEEK_SET)
-
-    file_offset = 0
-    while file_offset < self._file_size:
-      block_size = min(4096, self._file_size)
-
-      while block_size > 60:
-        usn_record_header = self._file_object.read(60)
-        if usn_record_header == self._EMPTY_USN_RECORD_HEADER:
-          break
-
-        self._file_object.seek(-60, os.SEEK_CUR)
-        usn_record, data_size = self._ReadRecordV2(self._file_object)
-        yield usn_record
-
-        file_offset += data_size
-        block_size -= data_size
-
-      file_offset += block_size
+    pass

@@ -119,8 +119,7 @@ class CupsIppFile(data_format.BinaryDataFile):
     Returns:
       str: integer formatted as a tag value.
     """
-    tag_value_string = self._TAG_VALUE_STRINGS.get(integer, 'UNKNOWN')
-    return f'0x{integer:02x} ({tag_value_string:s})'
+    pass
 
   def _ReadAttribute(self, file_object):
     """Reads an attribute.
@@ -131,58 +130,7 @@ class CupsIppFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the attribute cannot be read.
     """
-    file_offset = file_object.tell()
-    data_type_map = self._GetDataTypeMap('cups_ipp_attribute')
-
-    attribute, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'attribute')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('cups_ipp_attribute', None)
-      self._DebugPrintStructureObject(attribute, debug_info)
-
-    value = None
-    if attribute.tag_value in self._INTEGER_TAG_VALUES:
-      # TODO: correct file offset to point to the start of value_data.
-      value = self._ReadIntegerValue(attribute.value_data, file_offset)
-
-      if self._debug:
-        self._DebugPrintValue('Value', f'{value:d}')
-
-    elif attribute.tag_value == self._TAG_VALUE_BOOLEAN:
-      value = self._ReadBooleanValue(attribute.value_data)
-
-      if self._debug:
-        self._DebugPrintValue('Value', f'{value!s}')
-
-    elif attribute.tag_value == self._TAG_VALUE_DATE_TIME:
-      # TODO: correct file offset to point to the start of value_data.
-      value = self._ReadDateTimeValue(attribute.value_data, file_offset)
-
-      if self._debug:
-        self._DebugPrintValue('Value', value.CopyToDateTimeString())
-
-    elif attribute.tag_value == self._TAG_VALUE_RESOLUTION:
-      # TODO: add support for resolution
-      pass
-
-    elif attribute.tag_value in self._STRING_WITHOUT_LANGUAGE_VALUES:
-      value = attribute.value_data.decode(self._last_charset_attribute)
-
-      if self._debug:
-        self._DebugPrintValue('Value', value)
-
-    elif attribute.tag_value in self._ASCII_STRING_VALUES:
-      value = attribute.value_data.decode('ascii')
-
-      if self._debug:
-        self._DebugPrintValue('Value', value)
-
-      if attribute.tag_value == self._TAG_VALUE_CHARSET:
-        self._last_charset_attribute = value
-
-    if self._debug:
-      self._DebugPrintText('\n')
+    pass
 
   def _ReadAttributesGroup(self, file_object):
     """Reads an attributes group.
@@ -193,25 +141,7 @@ class CupsIppFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the attributes group cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('int8')
-    tag_value = 0
-
-    while tag_value != self._DELIMITER_TAG_END_OF_ATTRIBUTES:
-      file_offset = file_object.tell()
-
-      tag_value, _ = self._ReadStructureFromFileObject(
-          file_object, file_offset, data_type_map, 'tag value')
-
-      if tag_value >= 0x10:
-        file_object.seek(file_offset, os.SEEK_SET)
-
-        self._ReadAttribute(file_object)
-
-      elif (tag_value != self._DELIMITER_TAG_END_OF_ATTRIBUTES and
-            tag_value not in self._DELIMITER_TAGS):
-        raise errors.ParseError((
-            f'Unsupported attributes groups start tag value: '
-            f'0x{tag_value:02x}.'))
+    pass
 
   def _ReadBooleanValue(self, byte_stream):
     """Reads a boolean value.
@@ -225,13 +155,7 @@ class CupsIppFile(data_format.BinaryDataFile):
     Raises:
       ParseError: when the boolean value cannot be read.
     """
-    if byte_stream == b'\x00':
-      return False
-
-    if byte_stream == b'\x01':
-      return True
-
-    raise errors.ParseError('Unsupported boolean value.')
+    pass
 
   def _ReadDateTimeValue(self, byte_stream, file_offset):
     """Reads a RFC2579 date-time value.
@@ -247,22 +171,7 @@ class CupsIppFile(data_format.BinaryDataFile):
     Raises:
       ParseError: when the date-time value cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('cups_ipp_datetime_value')
-
-    try:
-      value = self._ReadStructureFromByteStream(
-          byte_stream, file_offset, data_type_map, 'date-time value')
-    except (ValueError, errors.ParseError) as exception:
-      raise errors.ParseError(
-          f'Unable to parse date-time value with error: {exception!s}')
-
-    direction_from_utc = chr(value.direction_from_utc)
-    rfc2579_date_time_tuple = (
-        value.year, value.month, value.day_of_month,
-        value.hours, value.minutes, value.seconds, value.deciseconds,
-        direction_from_utc, value.hours_from_utc, value.minutes_from_utc)
-    return dfdatetime_rfc2579_date_time.RFC2579DateTime(
-        rfc2579_date_time_tuple=rfc2579_date_time_tuple)
+    pass
 
   def _ReadIntegerValue(self, byte_stream, file_offset):
     """Reads an integer value.
@@ -278,14 +187,7 @@ class CupsIppFile(data_format.BinaryDataFile):
     Raises:
       ParseError: when the integer value cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('int32be')
-
-    try:
-      return self._ReadStructureFromByteStream(
-          byte_stream, file_offset, data_type_map, 'integer value')
-    except (ValueError, errors.ParseError) as exception:
-      raise errors.ParseError(
-          f'Unable to parse integer value with error: {exception!s}')
+    pass
 
   def _ReadHeader(self, file_object):
     """Reads the header.
@@ -296,15 +198,7 @@ class CupsIppFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the header cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('cups_ipp_header')
-
-    file_offset = file_object.tell()
-    header, _ = self._ReadStructureFromFileObject(
-        file_object, file_offset, data_type_map, 'header')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get('cups_ipp_header', None)
-      self._DebugPrintStructureObject(header, debug_info)
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads a CUPS Internet Printing Protocol (IPP) file-like object.
@@ -315,7 +209,6 @@ class CupsIppFile(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    self._ReadHeader(file_object)
-    self._ReadAttributesGroup(file_object)
+    pass
 
     # TODO: read data.

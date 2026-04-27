@@ -41,11 +41,7 @@ class RecyclerInfo2File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the string could not be decoded.
     """
-    try:
-      return string.decode(self._codepage)
-    except UnicodeDecodeError as exception:
-      raise errors.ParseError(
-          f'Unable to decode ANSI string with error: {exception!s}.')
+    pass
 
   def _ReadFileEntry(self, file_object):
     """Reads the file entry.
@@ -56,45 +52,7 @@ class RecyclerInfo2File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file entry cannot be read.
     """
-    file_offset = file_object.tell()
-
-    file_entry_data = self._ReadData(
-        file_object, file_offset, self._file_entry_data_size, 'file entry')
-
-    data_type_map = self._GetDataTypeMap('recycler_info2_file_entry')
-
-    try:
-      file_entry = self._ReadStructureFromByteStream(
-          file_entry_data, file_offset, data_type_map, 'file entry')
-    except (ValueError, errors.ParseError) as exception:
-      raise errors.ParseError((
-          f'Unable to map file entry data at offset: 0x{file_offset:08x} with '
-          f'error: {exception!s}'))
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get(
-          'recycler_info2_file_entry', None)
-      self._DebugPrintStructureObject(file_entry, debug_info)
-
-    if self._file_entry_data_size > 280:
-      file_offset += 280
-
-      data_type_map = self._GetDataTypeMap(
-          'recycler_info2_file_entry_utf16le_string')
-
-      try:
-        original_filename = self._ReadStructureFromByteStream(
-            file_entry_data[280:], file_offset, data_type_map, 'file entry')
-      except (ValueError, errors.ParseError) as exception:
-        raise errors.ParseError((
-            f'Unable to map file entry data at offset: 0x{file_offset:08x} '
-            f'with error: {exception!s}'))
-
-      if self._debug:
-        self._DebugPrintValue('Original filename (Unicode)', original_filename)
-
-    if self._debug:
-      self._DebugPrintText('\n')
+    pass
 
   def _ReadFileHeader(self, file_object):
     """Reads the file header.
@@ -105,21 +63,7 @@ class RecyclerInfo2File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file header cannot be read.
     """
-    data_type_map = self._GetDataTypeMap('recycler_info2_file_header')
-
-    file_header, _ = self._ReadStructureFromFileObject(
-        file_object, 0, data_type_map, 'file header')
-
-    if self._debug:
-      debug_info = self._DEBUG_INFORMATION.get(
-          'recycler_info2_file_entry', None)
-      self._DebugPrintStructureObject(file_header, debug_info)
-
-    if file_header.file_entry_size not in (280, 800):
-      raise errors.ParseError(
-          f'Unsupported file entry size: {file_header.file_entry_size:d}')
-
-    self._file_entry_data_size = file_header.file_entry_size
+    pass
 
   def ReadFileObject(self, file_object):
     """Reads a Windows Recycler INFO2 file-like object.
@@ -130,11 +74,4 @@ class RecyclerInfo2File(data_format.BinaryDataFile):
     Raises:
       ParseError: if the file cannot be read.
     """
-    self._ReadFileHeader(file_object)
-
-    file_offset = file_object.tell()
-
-    while file_offset < self._file_size:
-      self._ReadFileEntry(file_object)
-
-      file_offset += self._file_entry_data_size
+    pass
